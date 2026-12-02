@@ -99,6 +99,19 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:
 .scene[hidden]{display:none}.scene svg{width:100%;height:auto;max-height:220px;display:block}
 .energy{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:6px 12px;font-size:13px;color:var(--mute);margin-top:6px}
 .energy b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}.energy .sv b{color:var(--fwd)}
+#tentang{margin-top:16px}
+#tentang h3{font-size:16px;margin:14px 0 6px}
+#tentang .lead{margin:0 0 6px;max-width:75ch}
+.ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 28px}
+.fl{margin:0}.fl dt{font-weight:600;margin-top:8px}.fl dd{margin:2px 0 0;color:var(--ink);font-size:15px}
+.cl{margin:0;padding-left:1.3em;display:grid;gap:4px;font-size:15px}
+.ann{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
+.annrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px}
+.annrow label{font-weight:600;font-size:14px}
+#annurl{flex:1 1 16em;min-height:44px;font:16px "IBM Plex Sans",sans-serif;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#annurl:focus-visible,#anntext:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+#anncopy{margin:0}
+#anntext{width:100%;min-height:200px;font:14px/1.5 "IBM Plex Sans",sans-serif;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
 .side{display:grid;gap:16px}
 .pan{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:16px}
 .pan h2{font-size:18px;margin:0 0 10px;letter-spacing:-.01em}
@@ -145,7 +158,7 @@ code{font-family:"IBM Plex Sans",sans-serif;font-weight:600;background:color-mix
 @media(max-width:900px){
 .wrap{display:flex;flex-direction:column;padding-bottom:84px}
 .top,.low,.side{display:contents}
-.kcol{order:1}#latihan{order:2;margin-top:14px}#motor{order:3;margin-top:14px}#term{order:4;margin-top:14px}.foot{order:5}
+.kcol{order:1}#latihan{order:2;margin-top:14px}#motor{order:3;margin-top:14px}#term{order:4;margin-top:14px}#tentang{order:5;margin-top:14px}.foot{order:6}
 .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;gap:14px;align-items:center;justify-content:space-between;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--surf);border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;box-shadow:0 -6px 18px -10px rgba(0,0,0,.35)}
 .mbar b{font-size:18px;font-variant-numeric:tabular-nums}
 .mbar #mSt{font-size:14px;padding:4px 10px;border-radius:999px;background:var(--line);min-width:52px;text-align:center}
@@ -157,6 +170,7 @@ code{font-family:"IBM Plex Sans",sans-serif;font-weight:600;background:color-mix
 h1{font-size:30px}.sub{font-size:15px;margin-bottom:14px}}
 @media(max-width:380px){.mbar{gap:8px;font-size:13px}.mbar b{font-size:16px}}
 @media(max-width:600px){.mdl{padding:10px 12px;margin-bottom:12px}#msel{flex:1 1 100%;min-width:0}.spec{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.spec dd{font-size:14px}}
+@media(max-width:700px){.ab{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -301,6 +315,7 @@ h1{font-size:30px}.sub{font-size:15px;margin-bottom:14px}}
   <p class="note">Arus dan tegangan dihitung kira-kira, dan putaran gambar diperlambat. Trip dihitung dari arus dan torsi: Over Current1 di atas 200% arus rating inverter, Over Voltage bila torsi regeneratif saat deselerasi melebihi 25% (tanpa resistor braking), Over Load sesuai PRT-20 sampai 22, E-Thermal sesuai PRT-40 sampai 43 (aktifkan PRT-40), Inverter OLT 150% 1 menit atau 200% 4 detik. Batas 25% dan arus no-load adalah perkiraan. Warna LED FWD dan REV saat jalan adalah asumsi.</p>
  </section>
 </div>
+<section class="pan" id="tentang"></section>
 <p class="foot">Simulator pelatihan dari STS Surabaya untuk inverter LS Electric iS7. Bukan perangkat lunak resmi LS Electric. Nilai parameter mengikuti user manual iS7 Standard V3.0.</p>
 </div>
 <a class="mbar" id="mbar" href="#motor"><b id="mSt">STP</b><span><b id="mHz">0.00</b> Hz</span><span><b id="mRpm">0</b> rpm</span><span><b id="mA">0.0</b> A</span><i aria-hidden="true">▼</i></a>
@@ -463,7 +478,7 @@ function flash(k){K3.press(k);document.querySelectorAll(`[data-k="${k}"]`).forEa
 document.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{key(b.dataset.k);render();lessons()}));
 for(const el of document.querySelectorAll('.stage,.kp,.tb'))el.addEventListener('dblclick',e=>e.preventDefault());
 {let lt=0;document.addEventListener('touchend',e=>{if(!e.target.closest('.stage,.kp,.tb,.duty'))return;const n=Date.now();if(n-lt<350){e.preventDefault();const b=e.target.closest('button');if(b)b.click()}lt=n},{passive:false})}
-addEventListener('keydown',ev=>{if(ev.target.tagName==='INPUT')return;const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'prog',Escape:'esc',m:'mode',M:'mode',f:'fwd',F:'fwd',r:'rev',R:'rev',s:'stop',S:'stop'}[ev.key];if(!m)return;
+addEventListener('keydown',ev=>{if(ev.target.tagName==='INPUT'||ev.target.tagName==='TEXTAREA'||ev.target.tagName==='SELECT')return;const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'prog',Escape:'esc',m:'mode',M:'mode',f:'fwd',F:'fwd',r:'rev',R:'rev',s:'stop',S:'stop'}[ev.key];if(!m)return;
  if(ev.target.closest&&ev.target.closest('button')&&!ev.target.closest('.kp')&&ev.key==='Enter')return;ev.preventDefault();key(m);render();lessons()});
 /* terminals */
 let tbKey='';
@@ -739,6 +754,47 @@ async function boot(){const cv=$('gl');const gl=cv.getContext('webgl',{antialias
  K3.on=true;$('stage').hidden=false;$('bar3').hidden=false;$('inv2d').hidden=true;K3.ready=true}
 boot().catch(e=>{K3.on=false;K3.err=String(e);$('stage').hidden=true;$('inv2d').hidden=false});
 }
+
+/* about section + announcement */
+{const AB={
+ intro:'Simulator berbasis browser untuk belajar mengoperasikan inverter LS Electric seri iS7. Berjalan di komputer dan smartphone (Android dan iOS) tanpa instalasi. Parameter, tampilan layar, dan urutan tombol mengikuti user manual iS7 Standard V3.0.',
+ fitur:[
+  ['Keypad 3D','Model 3D dari data CAD keypad iS7. Sebelas tombol bisa ditekan dan ikut tertekan, layar LCD hidup, LED STOP, FWD, dan REV menyala sesuai status. Model bisa diputar dengan diseret.'],
+  ['Layar dan menu','Mode MON, PAR, TRP, dan CNF. Grup DRV, BAS, ADV, CON, IN, OUT, COM, APP, dan PRT. Edit nilai per digit, jump code, batas rentang, kode yang terkunci saat motor jalan, dan inisialisasi parameter lewat CNF-40.'],
+  ['39 model iS7','Kelas 200 V 0,75 sampai 75 kW dan kelas 400 V 0,75 sampai 375 kW, dengan rating heavy duty dan normal duty. Arus rating, nilai awal DRV-14, waktu akselerasi dan deselerasi, serta rentang carrier menyesuaikan model.'],
+  ['Motor','Motor induksi 4 kutub dengan data tipikal IE3 (frame, arus, rpm, inersia) yang mengikuti DRV-14. BAS-12, BAS-13, dan BAS-14 terisi otomatis. Rpm turun karena slip, arus dan daya poros dihitung dari torsi beban dan torsi akselerasi.'],
+  ['Aplikasi','Motor saja, konveyor, blower atau fan, pompa sentrifugal, mixer atau agitator, hoist atau crane, dan pompa booster dengan kontrol tekanan PID. Tiap aplikasi punya animasi dan perilaku beban sendiri.'],
+  ['Daya dan energi','Daya poros dan persen torsi untuk semua aplikasi. Untuk blower dan pompa ada perbandingan daya dengan inverter dan dengan damper atau katup.'],
+  ['PID tekanan','APP-01 Proc PID dengan sensor 4 sampai 20 mA di I1. Setpoint, gain P, I, D, F, batas output, PID sleep dan wake up, serta satuan tampilan (APP-16 sampai APP-44). Grafik setpoint dan tekanan 30 detik terakhir.'],
+  ['Terminal kontrol','Input P1 sampai P8 dengan fungsi dari IN-65 sampai IN-72 (FX, RX, RST, BX, External Trip, JOG, multi-speed), potensiometer V1, relay A1-C1 dan A2-C2, output Q1, dan AO1.'],
+  ['Proteksi dan trip','Over Current1, Over Voltage, Over Load, E-Thermal, Inverter OLT, External Trip, dan BX. Data saat trip tersimpan di mode TRP, reset dengan STOP/RESET atau terminal RST. Pilihan resistor braking untuk beban regeneratif.'],
+  ['Latihan','Langkah demi langkah dengan centang otomatis: uji jalan dari keypad, terminal dan potensiometer, multi-speed, trip dan reset, blower hemat energi, hoist dan resistor braking, serta pompa PID tekanan.'],
+  ['Link per model','Model yang dipilih tersimpan di alamat halaman, misalnya #sv0550is7-4 atau #sv0220is7-2-nd untuk normal duty, sehingga satu model bisa dibuka langsung.']],
+ cara:['Pilih model inverter dan rating (heavy atau normal duty), lalu pilih aplikasi di panel motor.','Tekan MODE untuk masuk ke Parameter mode. Pilih grup dengan ◀ ▶ dan kode dengan ▲ ▼.','Tekan PROG/ENT untuk mengubah nilai. Pilih digit dengan ◀ ▶, ubah angka dengan ▲ ▼, simpan dengan PROG/ENT, batalkan dengan ESC.','Untuk jalan dari keypad, set DRV-06 = Keypad lalu tekan FWD atau REV. Untuk jalan dari terminal, set DRV-06 = Fx/Rx-1 lalu nyalakan P1 (FX) atau P2 (RX).','Atur beban dan inersia dengan slider. Untuk pompa PID, slider mengatur pemakaian air.','Di komputer bisa memakai keyboard: panah, Enter (PROG/ENT), Esc, M (MODE), F (FWD), R (REV), S (STOP/RESET).'],
+ kerja:[['Frekuensi','Frekuensi output naik dan turun mengikuti DRV-03 dan DRV-04 terhadap DRV-20. Sumber perintah dan frekuensi mengikuti DRV-06 dan DRV-07, multi-speed mengikuti BAS-50 dan seterusnya.'],
+  ['Motor dan beban','Torsi beban dihitung per aplikasi: konstan untuk konveyor dan hoist, sebanding kuadrat kecepatan untuk blower dan pompa, linear untuk mixer. Torsi akselerasi dihitung dari inersia rotor ditambah inersia beban. Arus dihitung dari arus no-load dan torsi.'],
+  ['Trip','Over Current1 saat arus melewati 200% arus rating inverter. Over Voltage saat torsi regeneratif melewati 25% tanpa resistor braking. Over Load mengikuti PRT-20 sampai PRT-22, E-Thermal mengikuti PRT-40 sampai PRT-43, Inverter OLT 150% selama 1 menit atau 200% selama 4 detik.'],
+  ['PID','Output PID 100% sama dengan DRV-20. P-Gain 50% berarti 50% dari selisih setpoint dan feedback. I-Time adalah waktu sampai output bertambah 100% saat selisihnya 100%. Tekanan dihitung dari kurva pompa, tangki tekan, dan pemakaian air.']],
+ catatan:['Simulator ini untuk pelatihan dan bukan perangkat lunak resmi LS Electric.','Arus, tegangan, batas Over Voltage 25%, arus no-load, serta model pompa dan blower adalah perhitungan sederhana. Inverter dan instalasi nyata bisa berbeda.','Data motor adalah nilai tipikal IE3 dari katalog Sumitomo SM Motor. Ukuran 3,7, 185, 220, 280, 375, dan 450 kW berupa perkiraan.','Terminal kontrol memakai susunan model sampai 22 kW untuk semua kapasitas. Tombol MULTI belum disimulasikan.']};
+ const H=s=>esc(s);
+ $('tentang').innerHTML=`<h2>Fitur dan cara kerja</h2><p class="lead">${H(AB.intro)}</p>
+ <div class="ab"><div><h3>Fitur</h3><dl class="fl">${AB.fitur.map(([t,d])=>`<dt>${H(t)}</dt><dd>${H(d)}</dd>`).join('')}</dl></div>
+ <div><h3>Cara pakai</h3><ol class="cl">${AB.cara.map(c=>`<li>${H(c)}</li>`).join('')}</ol>
+ <h3>Cara kerja</h3><dl class="fl">${AB.kerja.map(([t,d])=>`<dt>${H(t)}</dt><dd>${H(d)}</dd>`).join('')}</dl>
+ <h3>Catatan</h3><ul class="cl">${AB.catatan.map(c=>`<li>${H(c)}</li>`).join('')}</ul></div></div>
+ <div class="ann"><h3>Teks pengumuman</h3><p class="note" style="margin:0 0 8px">Format WhatsApp (*tebal*). Isi alamat simulator bila ingin dicantumkan.</p>
+ <div class="annrow"><label for="annurl">Alamat simulator</label><input id="annurl" type="url" inputmode="url" placeholder="https://..."></div>
+ <div class="annrow"><button class="rst" id="anncopy" type="button">Salin teks pengumuman</button><span id="annst" class="note" style="margin:0" aria-live="polite"></span></div>
+ <textarea id="anntext" readonly rows="10" aria-label="Teks pengumuman"></textarea></div>`;
+ const build=()=>{const u=$('annurl').value.trim().split('#')[0];const L=['*Simulator Keypad Inverter LS Electric iS7*','STS Surabaya','',AB.intro];
+  if(u)L.push('','Alamat: '+u);L.push('','*Fitur*',...AB.fitur.map(([t,d],i)=>`${i+1}. *${t}*: ${d}`),'','*Cara pakai*',...AB.cara.map((c,i)=>`${i+1}. ${c}`),'','*Cara kerja*',...AB.kerja.map(([t,d])=>`- *${t}*: ${d}`),'','*Catatan*',...AB.catatan.map(c=>'- '+c));
+  if(u)L.splice(L.indexOf('*Cara pakai*')-1,0,'',`Contoh link langsung ke satu model: ${u}#sv0550is7-4`);return L.join('\n')};
+ const upd=()=>{$('anntext').value=build()};
+ const h=location.href.split('#')[0];let saved='';try{saved=localStorage.getItem('is7AnnUrl')||''}catch(e){}
+ $('annurl').value=saved||(/^https?:/.test(h)&&!/claude|localhost|127\.0\.0\.1/.test(location.hostname)?h:'');upd();
+ $('annurl').addEventListener('input',()=>{try{localStorage.setItem('is7AnnUrl',$('annurl').value)}catch(e){}upd()});
+ $('anncopy').addEventListener('click',async()=>{upd();const t=$('anntext').value;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const ta=$('anntext');ta.focus();ta.select();ok=document.execCommand('copy')}catch(e2){}}
+  $('annst').textContent=ok?'Tersalin.':'Tidak bisa menyalin otomatis. Pilih teks di kotak lalu salin manual.';setTimeout(()=>$('annst').textContent='',3000)});}
 
 requestAnimationFrame(tick);
 }
