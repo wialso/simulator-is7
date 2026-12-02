@@ -91,6 +91,14 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:
 .ldr label{white-space:nowrap}.ldr b{font-variant-numeric:tabular-nums}
 .plate{margin-top:10px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
 .plate b{color:var(--ink);font-weight:600}
+.approw{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:-2px 0 12px}
+.approw label{font-weight:600;font-size:14px}
+#appsel{font:500 16px "IBM Plex Sans",sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.chk{display:inline-flex;gap:8px;align-items:center;font-weight:500!important;min-height:44px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--tb)}
+.scene{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px;background:color-mix(in srgb,var(--ink) 3%,var(--surf))}
+.scene[hidden]{display:none}.scene svg{width:100%;height:auto;max-height:220px;display:block}
+.energy{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:6px 12px;font-size:13px;color:var(--mute);margin-top:6px}
+.energy b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}.energy .sv b{color:var(--fwd)}
 .side{display:grid;gap:16px}
 .pan{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:16px}
 .pan h2{font-size:18px;margin:0 0 10px;letter-spacing:-.01em}
@@ -235,7 +243,8 @@ h1{font-size:30px}.sub{font-size:15px;margin-bottom:14px}}
 
  <div class="side">
   <section class="pan" id="motor">
-   <h2>Motor</h2>
+   <h2>Motor dan aplikasi</h2>
+   <div class="approw"><label for="appsel">Aplikasi</label><select id="appsel"></select><label class="chk"><input type="checkbox" id="res"> Resistor braking</label></div>
    <div class="mot">
     <div>
      <div class="mfig"><svg viewBox="0 0 200 200" aria-label="Motor dilihat dari sisi beban">
@@ -258,13 +267,17 @@ h1{font-size:30px}.sub{font-size:15px;margin-bottom:14px}}
      <div><b id="rRpm">0</b><small>rpm motor</small></div>
      <div><b id="rA">0.0</b><small>A output</small></div>
      <div><b id="rV">0</b><small>V output</small></div>
+     <div><b id="rKW">0.0</b><small>kW poros</small></div>
+     <div><b id="rT">0</b><small>% torsi</small></div>
      <div class="state" id="rSt">Berhenti</div>
     </div>
    </div>
    <div class="ldr">
-    <label for="ld">Beban <b id="ldv">50%</b></label><input id="ld" type="range" min="0" max="200" step="5" value="50">
+    <label for="ld"><span id="ldl">Beban</span> <b id="ldv">50%</b></label><input id="ld" type="range" min="0" max="200" step="5" value="50">
     <label for="inr">Inersia beban <b id="inv">×10 rotor</b></label><input id="inr" type="range" min="0" max="30" step="1" value="10">
    </div>
+   <p class="note" id="lnote" style="margin:8px 0 0"></p>
+   <div class="scene" hidden><svg id="scn" viewBox="0 0 320 160" aria-label="Animasi aplikasi"></svg><div class="energy" id="energy"></div></div>
    <div class="plate" id="plate"></div>
    <div class="trace"><svg id="tr"></svg></div>
   </section>
@@ -476,15 +489,15 @@ function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;
   S.rate=r;S.st=Math.abs(S.out)>Math.abs(prev)+1e-9?'Accel':Math.abs(S.out)<Math.abs(prev)-1e-9?'Decel':'Steady'}
  if(S.out===0&&prev!==0&&!S.trip)S.st='Steady';
  S.reach=S.out!==0&&Math.abs(S.out-des)<.05;
- const mo=curMotor(),pol=val('BAS-11'),In=Math.max(.1,val('BAS-13')),I0=Math.min(val('BAS-14'),In*.95),Tn=mo.kw*1000/(mo.rpm*Math.PI/30),Jt=mo.J*(1+LD.inr),Ld=LD.load/100;
+ const mo=curMotor(),pol=val('BAS-11'),In=Math.max(.1,val('BAS-13')),I0=Math.min(val('BAS-14'),In*.95),Tn=mo.kw*1000/(mo.rpm*Math.PI/30),Jt=mo.J*(1+LD.inr),Ld=loadT(S.rpm||S.out,Math.sign(S.out||S.rpm));
  const ta=Jt*((Math.abs(S.out)-Math.abs(prev))/Math.max(dt,1e-3))*(120/pol)*(Math.PI/30)/Tn;let T=0;
  if(S.out!==0){T=Ld+ta;const sync=120*S.out/pol;S.rpm=Math.sign(S.out)*Math.max(0,Math.abs(sync)-val('BAS-12')*T)}
- else{const br=(Ld+.03+(stopM===1&&!S.trip&&!bx?1.2:0))*Tn,d=br/Jt*30/Math.PI*dt,v=Math.abs(S.rpm);S.rpm=v<=d?0:Math.sign(S.rpm)*(v-d)}
+ else{const br=(LD.app==='hoist'?3:Math.abs(Ld)+.03+(stopM===1&&!S.trip&&!bx?1.2:0))*Tn,d=br/Jt*30/Math.PI*dt,v=Math.abs(S.rpm);S.rpm=v<=d?0:Math.sign(S.rpm)*(v-d)}
  S.T=T;const a=Math.abs(S.out),Iq=Math.sqrt(Math.max(In*In-I0*I0,0));
  S.amp=a?Math.sqrt(I0*I0+(T*Iq)**2):0;S.volt=a?Math.min(a/val('DRV-18'),1)*cur2().vin:0;S.vdc=cur2().vin*1.414*(1+Math.max(0,-T)*.6);
  if(!S.trip&&a){const ir=ratedA();
   if(S.amp>2*ir)trip('Over Current1');
-  else if(-T>.25)trip('Over Voltage');
+  else if(-T>(LD.res?1.5:.25))trip('Over Voltage');
   else{const x=S.amp/In;
    if(val('PRT-20')&&x*100>val('PRT-21')){S.olt+=dt;if(S.olt>=val('PRT-22'))trip('Over Load')}else S.olt=0;
    const c=val('PRT-43')/100,e=val('PRT-42')/100;if(val('PRT-40')&&x>c)S.eth+=dt*(x*x-c*c)/Math.max(e*e-c*c,.01)/60;else S.eth=Math.max(0,S.eth-dt/120);if(S.eth>=1)trip('E-Thermal');
@@ -492,7 +505,7 @@ function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  S.ang-=S.rpm*pol/7200*2.4*360*dt;$('rot').setAttribute('transform',`rotate(${S.ang%360} 100 100)`);
  const arr=$('arr');arr.setAttribute('opacity',Math.abs(S.rpm)>10?.9:0);arr.setAttribute('transform',S.rpm>0?'translate(200 0) scale(-1 1)':'');
  const rpm=Math.abs(S.rpm);$('rHz').textContent=f2(Math.abs(S.out),2);$('rRpm').textContent=f2(rpm,0);$('rA').textContent=f2(S.amp,1);$('rV').textContent=f2(S.volt,0);
- $('rSt').textContent=S.trip?'Trip: '+S.trip.name:S.out>0?(S.st==='Steady'?'Maju, stabil':S.st==='Accel'?'Maju, akselerasi':'Maju, deselerasi'):S.out<0?(S.st==='Steady'?'Mundur, stabil':S.st==='Accel'?'Mundur, akselerasi':'Mundur, deselerasi'):S.rpm?'Motor berputar bebas':'Berhenti';if(S.out)$('rSt').textContent+=`, torsi ${Math.round(S.T*100)}%`;
+ $('rSt').textContent=S.trip?'Trip: '+S.trip.name:S.out>0?(S.st==='Steady'?'Maju, stabil':S.st==='Accel'?'Maju, akselerasi':'Maju, deselerasi'):S.out<0?(S.st==='Steady'?'Mundur, stabil':S.st==='Accel'?'Mundur, akselerasi':'Mundur, deselerasi'):S.rpm?'Motor berputar bebas':'Berhenti';{const kw=S.T*Tn*Math.abs(S.rpm)*Math.PI/30/1000;$('rKW').textContent=f2(S.out?kw:0,mo.kw<10?2:1);$('rT').textContent=S.out?Math.round(S.T*100):0;updScene(dt);drawEnergy(mo,Tn,kw)}
  {const st=stat(),m=$('mSt');m.textContent=st;m.className=st.toLowerCase();$('mHz').textContent=f2(Math.abs(S.out),2);$('mRpm').textContent=f2(rpm,0);$('mA').textContent=f2(S.amp,1)}
  if(S.reach&&src===0&&S.out>0)S.flags.fwd=1;if(S.flags.fwd&&S.out===0&&src===0)S.flags.stop1=1;
  if(S.reach&&src===1&&has(1))S.flags.run2=1;if(S.flags.run2&&!has(1)&&S.out===0)S.flags.stop2=1;
@@ -507,10 +520,12 @@ function drawTrace(){const s=$('tr'),W=s.clientWidth,H=s.clientHeight;if(!W)retu
  <text x="${l}" y="${H-4}">${W<560?'30 dtk: tebal = output, putus = perintah':'30 detik terakhir: garis tebal = output Hz, putus-putus = perintah. Negatif = mundur.'}</text>`}
 const ro=new ResizeObserver(drawTrace);ro.observe($('tr'));
 /* lessons */
-const LS=[{t:'Uji jalan dari keypad',s:[['Set <code>DRV-06 Cmd Source</code> = Keypad',()=>val('DRV-06')===0],['Set <code>DRV-07 Freq Ref Src</code> = Keypad-1',()=>val('DRV-07')===0],['Isi <code>DRV-01 Cmd Frequency</code>, misalnya 50.00 Hz',()=>val('DRV-01')>=val('DRV-19')],['Tekan FWD dan tunggu frekuensi tercapai. Motor berputar berlawanan jarum jam',()=>S.flags.fwd],['Tekan STOP/RESET, motor melambat sesuai DRV-04 lalu berhenti',()=>S.flags.stop1]]},
+const LS=[{t:'Blower hemat energi',s:[['Pilih aplikasi <code>Blower / fan</code>',()=>LD.app==='fan'],['Set <code>DRV-06</code> = Keypad dan <code>DRV-01</code> = 50.00 Hz',()=>val('DRV-06')===0&&val('DRV-01')>=50],['Tekan FWD sampai 50 Hz. Catat kW poros',()=>LD.app==='fan'&&S.reach&&Math.abs(S.out)>=49.9],['Ubah <code>DRV-01</code> ke 40.00 Hz saat jalan. Daya turun ke sekitar 51%',()=>LD.app==='fan'&&S.reach&&S.out>0&&S.out<=40.01],['Lihat kotak Hemat: bandingkan dengan pengaturan damper',()=>LD.app==='fan'&&S.reach&&S.out>0&&S.out<=40.01]]},
+ {t:'Hoist dan resistor braking',s:[['Pilih aplikasi <code>Hoist / crane</code> dan pastikan Resistor braking tidak dicentang',()=>LD.app==='hoist'&&!LD.res],['Set <code>DRV-06</code> = Keypad, <code>DRV-01</code> = 30.00 Hz, tekan FWD: beban naik',()=>LD.app==='hoist'&&S.reach&&S.out>0],['Tekan STOP, lalu REV: beban turun, motor jadi generator, inverter trip Over Voltage',()=>LD.app==='hoist'&&S.flags.trip==='Over Voltage'],['Reset, centang Resistor braking, tekan REV lagi: beban turun tanpa trip',()=>LD.app==='hoist'&&LD.res&&S.reach&&S.out<0]]},{t:'Uji jalan dari keypad',s:[['Set <code>DRV-06 Cmd Source</code> = Keypad',()=>val('DRV-06')===0],['Set <code>DRV-07 Freq Ref Src</code> = Keypad-1',()=>val('DRV-07')===0],['Isi <code>DRV-01 Cmd Frequency</code>, misalnya 50.00 Hz',()=>val('DRV-01')>=val('DRV-19')],['Tekan FWD dan tunggu frekuensi tercapai. Motor berputar berlawanan jarum jam',()=>S.flags.fwd],['Tekan STOP/RESET, motor melambat sesuai DRV-04 lalu berhenti',()=>S.flags.stop1]]},
  {t:'Terminal + potensiometer',s:[['Set <code>DRV-06</code> = Fx/Rx-1',()=>val('DRV-06')===1],['Set <code>DRV-07</code> = V1',()=>val('DRV-07')===2],['Nyalakan P1 (FX). Motor jalan sesuai tegangan V1',()=>S.flags.run2],['Geser V1, frekuensi ikut berubah (10 V = IN-01, 60 Hz)',()=>S.flags.pot],['Matikan P1, motor berhenti',()=>S.flags.stop2]]},
  {t:'Multi-speed',s:[['Set <code>DRV-06</code> = Fx/Rx-1',()=>val('DRV-06')===1],['Nyalakan P1 (FX)',()=>has(1)],['Nyalakan P5 (Speed-L): step 1, <code>BAS-50</code> = 10 Hz',()=>step()===1&&S.reach],['Tambah P6 (Speed-M): step 3, <code>BAS-52</code> = 30 Hz',()=>step()===3&&S.reach],['Nyalakan P7 juga: step 7, <code>BAS-56</code> = 60 Hz',()=>step()===7&&S.reach]]},
  {t:'Trip dan reset',s:[['Ubah <code>DRV-03 Acc Time</code> jadi 0.5 sec',()=>val('DRV-03')<1],['Jalankan motor (keypad atau terminal). Dengan beban 50% dan inersia ×10, arus melewati 200% dan trip',()=>S.flags.trip==='Over Current1'],['Baca info trip di mode TRP dengan ▼',()=>S.flags.read2],['Reset dengan STOP/RESET',()=>S.flags.reset],['Kembalikan DRV-03 ke 20.0 sec',()=>val('DRV-03')===20]]}];
+LS.push(...LS.splice(0,2));
 let cl=0;
 $('tabs').innerHTML=LS.map((l,i)=>`<button class="tab ${i?'':'on'}" data-l="${i}">${l.t}</button>`).join('');
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;cl=+b.dataset.l;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));lessons()});
@@ -525,6 +540,62 @@ let plKey='';
 function drawPlate(){const m=curMotor(),In=motIn(m),v=cur2().cls===2?220:380,k=m.kw+'|'+v;if(k===plKey)return;plKey=k;const t=m.est?'≈ ':'';
  $('plate').innerHTML=`Motor 4 kutub <b>${kwTxt(m.kw)} kW</b>, frame <b>${m.fr}</b>, <b>${t}${kwTxt(In.toFixed(1))} A</b> di ${v} V, <b>${m.rpm} rpm</b> di 50 Hz, inersia rotor <b>${t}${kwTxt(m.J)} kg·m²</b>. Data tipikal motor IE3 dari katalog Sumitomo SM Motor${m.est?'. Tanda ≈ adalah perkiraan karena ukuran ini tidak ada di katalog':''}. Ikut DRV-14.`;
  const sc=.55+.45*Math.log(m.kw/.75)/Math.log(600);$('mbody').setAttribute('transform',`translate(100 100) scale(${sc.toFixed(3)}) translate(-100 -100)`)}
+/* applications: load types, scenes */
+const APPS={motor:{n:'Motor saja',load:50,inr:10},conv:{n:'Konveyor',load:70,inr:5},fan:{n:'Blower / fan',load:90,inr:15},pump:{n:'Pompa sentrifugal',load:85,inr:2},mix:{n:'Mixer / agitator',load:60,inr:3},hoist:{n:'Hoist / crane',load:80,inr:2}};
+LD.app='motor';LD.res=false;LD.h=45;LD.pos=0;LD.ang=0;
+const nRel=rpm=>Math.abs(rpm)/(6000/val('BAS-11'));
+const r50=()=>6000/val('BAS-11')-val('BAS-12')*(LD.load/100+.02);
+const qRel=()=>Math.abs(S.rpm)/r50();
+function loadT(rpm,dir){const L=LD.load/100,n=nRel(rpm);switch(LD.app){case 'fan':case 'pump':return L*n*n+.02;case 'mix':return L*(.3+.7*n)+.02;case 'hoist':return dir<0?-L*.92:L+.02;default:return L+.02}}
+const SC={
+ motor:'',
+ conv:`<rect x="14" y="74" width="292" height="34" rx="17" fill="#2c3238"/><rect x="20" y="80" width="280" height="22" rx="11" fill="#3b434b"/>
+  <g id="bx"></g>
+  ${[40,280].map((x,i)=>`<g transform="translate(${x} 91)"><circle r="15" fill="#8d969e"/><g id="rl${i}">${[0,60,120].map(a=>`<line x1="-13" y1="0" x2="13" y2="0" stroke="#5b636b" stroke-width="3" transform="rotate(${a})"/>`).join('')}</g><circle r="4" fill="#d9dde0"/></g>`).join('')}
+  <rect x="2" y="112" width="40" height="26" rx="5" fill="#3f5062"/><text x="22" y="130" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">M</text>
+  <line x1="20" y1="138" x2="20" y2="150" stroke="#888" stroke-width="3"/><line x1="300" y1="108" x2="300" y2="150" stroke="#888" stroke-width="3"/><line x1="0" y1="150" x2="320" y2="150" stroke="#999"/>`,
+ fan:`<path d="M60 40 h140 v40 h-30" fill="none"/><rect x="150" y="38" width="166" height="44" fill="#d3d8dd"/>
+  <path id="air" d="M160 50 H312 M160 60 H312 M160 70 H312" stroke="#4aa3df" stroke-width="3" stroke-dasharray="10 12" fill="none"/>
+  <circle cx="100" cy="95" r="56" fill="#cfd5da" stroke="#9aa3ab" stroke-width="3"/>
+  <g id="imp" transform="translate(100 95)"><circle r="44" fill="#e9edf0"/>${Array.from({length:10},(_,i)=>`<path d="M14 0 Q30 -6 42 -2" stroke="#4b5f73" stroke-width="5" fill="none" stroke-linecap="round" transform="rotate(${i*36})"/>`).join('')}<circle r="10" fill="#4b5f73"/></g>
+  <text x="235" y="110" text-anchor="middle" font-size="14" fill="var(--ink)" id="flowt">Aliran 0%</text>`,
+ pump:`<rect x="0" y="112" width="70" height="14" fill="#b9c3cc"/><rect x="92" y="20" width="14" height="60" fill="#b9c3cc"/><rect x="92" y="20" width="170" height="14" fill="#b9c3cc"/>
+  <rect x="250" y="40" width="64" height="100" fill="none" stroke="#8d969e" stroke-width="3"/><rect id="lvl" x="252" y="100" width="60" height="38" fill="#4aa3df" opacity=".6"/>
+  <path id="wat" d="M0 119 H66 M99 80 V27 H258" stroke="#4aa3df" stroke-width="5" stroke-dasharray="8 10" fill="none"/>
+  <circle cx="100" cy="110" r="40" fill="#cfd5da" stroke="#9aa3ab" stroke-width="3"/>
+  <g id="imp" transform="translate(100 110)"><circle r="30" fill="#e9edf0"/>${Array.from({length:6},(_,i)=>`<path d="M6 0 Q18 10 28 4" stroke="#2f6f9f" stroke-width="5" fill="none" stroke-linecap="round" transform="rotate(${i*60})"/>`).join('')}<circle r="7" fill="#2f6f9f"/></g>
+  <text x="180" y="80" text-anchor="middle" font-size="14" fill="var(--ink)" id="flowt">Aliran 0%</text>`,
+ mix:`<rect x="150" y="6" width="40" height="26" rx="4" fill="#3f5062"/><text x="170" y="24" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">M</text>
+  <path d="M100 40 V140 Q100 154 114 154 H226 Q240 154 240 140 V40" fill="none" stroke="#8d969e" stroke-width="4"/>
+  <path d="M103 70 H237 V140 Q237 151 226 151 H114 Q103 151 103 140 Z" fill="#e0b84a" opacity=".55"/>
+  <line x1="170" y1="32" x2="170" y2="128" stroke="#5b636b" stroke-width="5"/>
+  <g id="pad"><rect id="pa" x="140" y="120" width="60" height="10" rx="3" fill="#5b636b"/><rect id="pb" x="160" y="112" width="20" height="26" rx="3" fill="#7d868e"/></g>
+  <g id="sw" opacity=".6" fill="none" stroke="#a37d1c" stroke-width="2"><path d="M125 100 q20 -10 40 0"/><path d="M175 85 q20 -10 40 0"/></g>`,
+ hoist:`<rect x="20" y="10" width="290" height="10" fill="#8d969e"/><g transform="translate(120 34)"><circle r="18" fill="#b9c3cc"/><g id="drum">${[0,45,90,135].map(a=>`<line x1="-16" x2="16" y1="0" y2="0" stroke="#5b636b" stroke-width="3" transform="rotate(${a})"/>`).join('')}</g><circle r="4" fill="#3f5062"/></g>
+  <rect x="64" y="22" width="34" height="24" rx="4" fill="#3f5062"/><text x="81" y="39" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">M</text>
+  <line id="rope" x1="138" y1="34" x2="138" y2="80" stroke="#3a3d3f" stroke-width="2.5"/><g id="hk"><path d="M138 0 v8 q0 8 -7 8" fill="none" stroke="#3a3d3f" stroke-width="3"/><rect x="116" y="16" width="44" height="30" rx="3" fill="#e0a400"/><text x="138" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#3a2a00">BEBAN</text></g>
+  <line x1="0" y1="156" x2="320" y2="156" stroke="#999"/><text x="250" y="80" text-anchor="middle" font-size="14" fill="var(--ink)" id="flowt">Diam</text>`};
+function drawScene(){const sv=$('scn');sv.parentElement.hidden=LD.app==='motor';sv.innerHTML=SC[LD.app];
+ if(LD.app==='conv')$('bx').innerHTML=[0,1,2,3].map(i=>`<rect class="box" y="50" width="34" height="26" rx="3" fill="#c98a3b" stroke="#8a5a1f"/>`).join('');
+ $('ldl').textContent=LD.app==='fan'||LD.app==='pump'?'Beban di 50 Hz':LD.app==='hoist'?'Berat beban':'Beban';drawLoadNote()}
+function drawLoadNote(){const t={motor:'Beban torsi konstan.',conv:'Torsi konstan: torsi hampir sama di semua kecepatan.',fan:'Torsi naik sebanding kuadrat kecepatan, daya sebanding pangkat tiga. Di 80% kecepatan, daya sekitar 51%.',pump:'Torsi naik sebanding kuadrat kecepatan seperti blower. Aliran dianggap sebanding kecepatan (tanpa head statis).',mix:'Torsi naik kira-kira linear dengan kecepatan, karena hambatan cairan.',hoist:'FWD mengangkat beban. REV menurunkan beban: beban mendorong motor sehingga motor jadi generator dan energi kembali ke DC link. Tanpa resistor braking, inverter trip Over Voltage.'}[LD.app];$('lnote').textContent=t}
+function updScene(dt){const r=S.rpm,n=nRel(r),k=r/1500;LD.ang-=k*2.4*360*dt;
+ if(LD.app==='conv'){LD.pos=(LD.pos+k*90*dt)%280;if(LD.pos<0)LD.pos+=280;[...document.querySelectorAll('#bx .box')].forEach((b,i)=>{const x=((i*70+LD.pos)%280)+12;b.setAttribute('x',x.toFixed(1));b.setAttribute('opacity',x>270?0:1)});
+  for(const i of [0,1]){const g=$('rl'+i);if(g)g.setAttribute('transform',`rotate(${(-LD.ang*2)%360})`)}}
+ if(LD.app==='fan'||LD.app==='pump'){const g=$('imp');if(g)g.setAttribute('transform',`translate(${LD.app==='fan'?'100 95':'100 110'}) rotate(${LD.ang%360})`);const a=$(LD.app==='fan'?'air':'wat');LD.pos-=n*120*dt*Math.sign(r||1);if(a)a.setAttribute('stroke-dashoffset',LD.pos.toFixed(1));
+  if(LD.app==='pump'){const l=$('lvl');if(l){const h=20+Math.min(1,n)*60;l.setAttribute('y',(138-h).toFixed(1));l.setAttribute('height',h.toFixed(1))}}}
+ if(LD.app==='mix'){const c=Math.cos(LD.ang*Math.PI/180);const pa=$('pa');if(pa){pa.setAttribute('width',(60*Math.abs(c)+4).toFixed(1));pa.setAttribute('x',(170-30*Math.abs(c)-2).toFixed(1))}const sw=$('sw');if(sw)sw.setAttribute('transform',`translate(${(Math.sin(LD.ang*Math.PI/90)*6).toFixed(1)} 0)`)}
+ if(LD.app==='hoist'){LD.h=Math.max(8,Math.min(98,LD.h-k*40*dt));const y=34+LD.h;const rp=$('rope');if(rp)rp.setAttribute('y2',y.toFixed(1));const hk=$('hk');if(hk)hk.setAttribute('transform',`translate(0 ${y.toFixed(1)})`);const d=$('drum');if(d)d.setAttribute('transform',`rotate(${(LD.ang)%360})`);
+  const ft=$('flowt');if(ft)ft.textContent=Math.abs(r)<5?'Diam':r>0?'Naik':'Turun'}
+ if((LD.app==='fan'||LD.app==='pump')&&$('flowt'))$('flowt').textContent=`Aliran ${Math.round(Math.min(qRel(),1.3)*100)}%`}
+
+let enT=0;function drawEnergy(mo,Tn,kw){const e=$('energy');if(LD.app!=='fan'&&LD.app!=='pump'){if(e.innerHTML)e.innerHTML='';return}const now=performance.now();if(now-enT<250)return;enT=now;
+ const r1=r50(),p100=loadT(r1,1)*Tn*r1*Math.PI/30/1000,Q=Math.min(1,qRel()),pv=S.out?Math.max(0,kw):0,pd=S.out||Q?p100*(.5+.5*Q):0,sv=pd>0?Math.max(0,1-pv/pd):0,d=mo.kw<10?2:1;
+ e.innerHTML=`<div>Daya dengan inverter<b>${kwTxt(pv.toFixed(d))} kW</b></div><div>Tanpa inverter (${LD.app==='fan'?'damper':'katup'})<b>${kwTxt(pd.toFixed(d))} kW</b></div><div class="sv">Hemat<b>${Math.round(sv*100)}%</b></div><div style="grid-column:1/-1">Pembanding: motor jalan penuh di 50 Hz dan aliran diatur ${LD.app==='fan'?'damper':'katup'}, daya ≈ 50% + 50% × aliran (kurva tipikal, perkiraan).</div>`}
+$('appsel').innerHTML=Object.entries(APPS).map(([k,a])=>`<option value="${k}">${a.n}</option>`).join('');
+$('appsel').addEventListener('change',e=>{LD.app=e.target.value;const a=APPS[LD.app];LD.load=a.load;LD.inr=a.inr;$('ld').value=a.load;$('ldv').textContent=a.load+'%';$('inr').value=a.inr;$('inv').textContent='×'+a.inr+' rotor';drawScene();say(`Aplikasi ${a.n}: beban ${a.load}%, inersia ×${a.inr} rotor.`);lessons()});
+$('res').addEventListener('change',e=>{LD.res=e.target.checked;say(LD.res?`Resistor braking terpasang (${cur2().hd<=22?'unit braking built-in, resistor di P(+)/B':'DB unit di P(+)/N(−) dengan resistor'}). Energi regeneratif dibuang ke resistor.`:'Resistor braking dilepas.');lessons()});
+drawScene();
 const MS={i:MODELS.findIndex(m=>m.code==='SV0015iS7-4'),duty:'hd'};
 const cur2=()=>MODELS[MS.i];
 const ratedA=()=>MS.duty==='hd'?cur2().ha:cur2().na;
