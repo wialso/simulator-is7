@@ -340,10 +340,10 @@ const G=[
   E(8,'Stop Mode',['Dec','Dc-Brake','Free-Run'],0,{lock:1}),E(10,'Power-on Run',['No','Yes'],0),E(24,'Freq Limit',['No','Yes'],0,{lock:1})]},
  {id:'CON',c:[J(51),N(4,'Carrier Freq',5,0.7,15,1,'kHz')]},
  {id:'IN',c:[J(65),N(1,'Freq at 100%',60,0.5,()=>val('DRV-20'),2,'Hz'),{n:5,name:'V1 Monitor(V)',type:'mon',get:()=>S.v1.toFixed(2),unit:'V'},
-  E(6,'V1 Polarity',['Unipolar','Bipolar'],0),...[1,2,5,3,7,8,9,6].map((f,i)=>E(65+i,'P'+(i+1)+' Define',fnNames,f,{lock:1}))]},
+  E(6,'V1 Polarity',['Unipolar','Bipolar'],0),{n:20,name:'I1 Monitor(mA)',type:'mon',get:()=>i1mA().toFixed(2),unit:'mA'},N(23,'I1 Curr x1',4,0,20,2,'mA'),N(24,'I1 Perc y1',0,0,100,2,'%'),N(25,'I1 Curr x2',20,4,20,2,'mA'),N(26,'I1 Perc y2',100,0,100,2,'%'),...[1,2,5,3,7,8,9,6].map((f,i)=>E(65+i,'P'+(i+1)+' Define',fnNames,f,{lock:1}))]},
  {id:'OUT',c:[J(30),E(1,'AO1 Mode',['Frequency','Current','Voltage','DC Link Volt','Torque'],0),E(31,'Relay 1',relOpts,7),E(32,'Relay 2',relOpts,4),E(33,'Q1 Define',relOpts,1)]},
  {id:'COM',c:[J(20),N(1,'Int485 St ID',1,1,250,0,'')]},
- {id:'APP',c:[J(20),E(1,'App Mode',['None','Traverse','Proc PID','Reserved','Auto Sequence'],0,{lock:1})]},
+ {id:'APP',c:[J(20),E(1,'App Mode',['None','Traverse','Proc PID','Reserved','Auto Sequence'],0,{lock:1}),{n:16,name:'PID Output',type:'mon',get:()=>pidU(LD.pid.out),unit:'',vis:()=>val('APP-01')===2},{n:17,name:'PID Ref Value',type:'mon',get:()=>pidU(refPct()),unit:'',vis:()=>val('APP-01')===2},{n:18,name:'PID Fdb Value',type:'mon',get:()=>pidU(fbPct()),unit:'',vis:()=>val('APP-01')===2},N(19,'PID Ref Set',50,-100,100,2,'%',{vis:()=>val('APP-01')===2}),E(20,'PID Ref Source',['Keypad','V1','I1','V2','I2','Int 485','Encoder','FieldBus','PLC','Synchro','Binary Type'],0,{lock:1,vis:()=>val('APP-01')===2}),E(21,'PID F/B Source',['V1','I1','V2','I2','Int 485','Encoder','FieldBus','PLC','Synchro','Binary Type'],0,{lock:1,vis:()=>val('APP-01')===2}),N(22,'PID P-Gain',50,0,1000,1,'%',{vis:()=>val('APP-01')===2}),N(23,'PID I-Time',10,0,200,1,'sec',{vis:()=>val('APP-01')===2}),N(24,'PID D-Time',0,0,1000,0,'ms',{vis:()=>val('APP-01')===2}),N(25,'PID F-Gain',0,0,1000,1,'%',{vis:()=>val('APP-01')===2}),E(28,'PID Mode',['Process PID','Normal PID'],0,{lock:1,vis:()=>val('APP-01')===2}),N(29,'PID Limit Hi',60,()=>val('APP-30'),300,2,'Hz',{vis:()=>val('APP-01')===2}),N(30,'PID Limit Lo',-60,-300,()=>val('APP-29'),2,'Hz',{vis:()=>val('APP-01')===2}),N(37,'PID Sleep DT',60,0,999.9,1,'sec',{vis:()=>val('APP-01')===2}),N(38,'PID Sleep Freq',0,0,()=>val('DRV-20'),2,'Hz',{vis:()=>val('APP-01')===2}),N(39,'PID WakeUp Lev',35,0,100,0,'%',{vis:()=>val('APP-01')===2}),E(41,'PID Rev Run En',['No','Yes'],0,{lock:1,vis:()=>val('APP-01')===2}),E(42,'PID Unit Sel',['%','Bar','mBar','Pa','KPa','Hz','rpm','V','I','kW','HP','℃','℉'],0,{vis:()=>val('APP-01')===2}),N(43,'PID Unit Gain',100,0,300,2,'%',{vis:()=>val('APP-01')===2}),E(44,'PID Unit Scale',['X 0.01','X 0.1','X1','X 0.1','X 0.01'],2,{vis:()=>val('APP-01')===2})]},
  {id:'PRT',c:[J(40),E(20,'OL Trip Select',['None','Free-Run','Dec'],1),N(21,'OL Trip Level',180,30,200,0,'%'),N(22,'OL Trip Time',60,0,60,1,'sec'),E(40,'ETH Trip Sel',['None','Free-Run','Dec'],0),N(42,'ETH 1min',150,120,200,0,'%'),N(43,'ETH Cont',120,50,200,0,'%')]}];
 const CNF={id:'CNF',c:[J(1),E(1,'Language Sel',['English','Russian','Español','Polski','Turkish'],0),{n:2,name:'LCD Contrast',type:'num',v:10,def:10,min:0,max:20,dec:0,unit:'',bar:1},
  E(40,'Parameter Init',['No','All Grp','DRV Grp','BAS Grp','ADV Grp','CON Grp','IN Grp','OUT Grp','COM Grp','APP Grp','PRT Grp'],0,{act:1,dash:1}),
@@ -365,7 +365,7 @@ function frL(){if(has(6)&&running())return 'J';const s=step();if(s)return String
 function step(){return (has(7)?1:0)+(has(8)?2:0)+(has(9)?4:0)+(has(10)?8:0)}
 const stat=()=>S.trip?'TRP':S.out>0?'FWD':S.out<0?'REV':'STP';
 function shown(){return running()?S.out:target()}
-function target(){if(has(6))return val('DRV-11');const s=step();if(s&&s<=7)return val('BAS-'+(49+s));const r=val('DRV-07');if(r<2)return val('DRV-01');if(r===2)return S.v1/10*val('IN-01');return 0}
+function target(){if(val('APP-01')===2)return Math.max(0,LD.pid.hz);if(has(6))return val('DRV-11');const s=step();if(s&&s<=7)return val('BAS-'+(49+s));const r=val('DRV-07');if(r<2)return val('DRV-01');if(r===2)return S.v1/10*val('IN-01');return 0}
 const LOGO={ls:'M429.67 543.33 L423.68 554.33 L420.16 559.00 L406.81 572.33 L396.33 579.68 L386.33 584.67 L372.00 589.78 L365.00 590.88 L363.00 591.78 L359.33 591.88 L357.00 592.78 L353.00 592.88 L351.00 593.78 L342.33 593.85 L339.67 594.82 L226.33 594.67 L223.00 592.33 L222.85 587.00 L225.79 575.33 L225.89 572.67 L228.78 562.67 L228.89 559.67 L230.78 554.67 L230.67 551.39 L229.21 552.33 L227.46 555.67 L225.31 557.67 L221.16 564.00 L207.81 577.33 L193.33 587.68 L187.33 590.67 L177.00 593.78 L173.00 593.88 L170.67 594.82 L101.33 594.83 L98.33 593.55 L93.67 593.77 L84.33 590.67 L80.33 588.68 L76.86 586.33 L70.51 580.00 L66.00 572.33 L64.89 569.00 L64.78 564.00 L63.85 561.67 L63.89 556.67 L64.78 554.67 L64.89 549.67 L65.78 547.67 L66.89 539.67 L73.71 512.67 L74.89 504.67 L78.78 490.67 L78.89 487.67 L80.78 481.67 L80.89 478.67 L82.78 472.67 L82.89 469.67 L85.78 459.67 L85.89 456.67 L87.78 450.67 L87.89 447.67 L90.78 437.67 L90.89 434.67 L93.78 424.67 L93.89 421.67 L96.78 411.67 L96.89 408.67 L98.78 402.67 L98.89 399.67 L101.95 391.67 L105.00 389.85 L162.33 389.84 L165.00 390.95 L165.77 392.00 L164.78 399.00 L162.88 405.00 L162.78 408.00 L160.88 414.00 L160.78 417.00 L155.88 436.00 L155.78 439.00 L153.88 445.00 L153.78 448.00 L151.88 454.00 L151.78 457.00 L148.95 467.00 L147.78 475.00 L144.88 485.00 L143.78 493.00 L140.88 503.00 L139.78 511.00 L137.88 517.00 L137.78 520.00 L133.88 535.00 L132.90 542.67 L133.67 543.56 L326.67 543.83 L330.00 542.85 L337.67 542.78 L339.67 541.89 L343.67 541.78 L347.33 540.56 L354.67 536.50 L358.05 533.00 L360.70 528.00 L360.49 519.33 L358.49 516.00 L354.67 513.29 L349.00 510.97 L343.67 510.78 L341.33 509.85 L323.00 509.82 L320.33 508.85 L304.00 508.82 L301.67 507.88 L295.00 507.82 L277.67 503.78 L267.33 499.68 L259.00 494.46 L249.33 484.81 L245.00 477.33 L242.89 471.00 L242.78 468.00 L241.85 465.67 L241.84 454.33 L243.78 446.67 L243.89 443.67 L246.00 437.33 L251.00 427.32 L258.17 418.00 L264.00 412.21 L272.32 406.00 L289.33 397.00 L295.67 394.89 L308.67 391.89 L313.67 391.78 L316.00 390.85 L325.33 390.82 L328.33 389.84 L441.33 389.83 L443.33 390.25 L444.80 391.33 L445.47 393.00 L442.78 407.67 L437.67 429.33 L436.46 431.67 L434.33 433.56 L347.67 433.84 L344.67 434.82 L338.00 434.88 L336.00 435.78 L333.00 435.88 L328.33 437.18 L320.93 441.33 L317.29 445.00 L314.85 451.33 L314.88 456.67 L316.62 461.00 L318.67 463.05 L323.67 465.70 L328.00 466.78 L332.00 466.89 L334.33 467.82 L377.33 467.84 L380.33 468.82 L392.67 468.85 L395.00 469.78 L408.33 472.00 L421.67 478.21 L426.45 482.33 L432.67 490.32 L434.67 494.33 L434.89 497.00 L436.82 503.00 L436.82 516.67 L435.88 519.00 L435.78 524.00 L434.88 526.00 L434.78 529.00Z',sw:'M389.02 364.33 L395.33 363.85 L399.33 364.83 L542.67 364.83 L546.67 363.84 L547.73 364.33 L546.33 365.68 L534.33 371.10 L532.33 372.68 L492.33 393.10 L463.00 409.10 L461.98 408.00 L464.70 401.00 L469.22 384.33 L468.67 383.35 L427.67 372.95 L415.67 370.78 L409.67 368.88 L406.67 368.78 L400.67 366.88 L396.33 366.71Z'};
 const K3={on:false,led:[false,false,false],press:()=>{},draw:()=>{}};
 const blink=()=>performance.now()%1000<600;
@@ -375,6 +375,7 @@ const stR=(left,src)=>({k:'st',a:left,s:src||'',t:stat(),f:hz(shown())+'Hz'});
 const L=(l,r='',inv=false)=>({k:'ln',l,r,inv});
 function vtxt(c){if(c.type==='jump')return c.v+' CODE';if(c.type==='mon')return c.get()+' '+c.unit;if(c.bar)return '■'.repeat(c.v)+'□'.repeat(20-c.v);
  if(c.type==='enum'){if(c.off&&!S.flags.read)return 'EEP Rom Empty';return c.dash?`----- ${c.opts[c.v]} -----`:c.opts[c.v]}return f2(c.v,c.dec)+(c.unit?' '+c.unit:'')}
+const vc=codes=>codes.filter(c=>!c.vis||c.vis());
 function list(codes,idx){const st=Math.max(0,Math.min(idx-1,codes.length-3));const r=[];for(let i=st;i<Math.min(st+3,codes.length);i++){const c=codes[i],inv=i===idx;const pre=(c.off&&!S.flags.read)?'⊗':' ';r.push(L(pre+String(c.n).padStart(2,'0')+' '+c.name,'',inv),L('',vtxt(c),inv))}return r}
 function editView(){const e=S.edit,c=e.c;const r=[L(String(c.n).padStart(2,'0')+' '+c.name)];
  if(c.type==='enum'){r.push(L('',cu(`${e.v} ${c.opts[e.v]}`)),L('',`0 - ${c.opts.length-1}`),L(`D:${c.def}`,`C:${c.v}`));return r}
@@ -388,7 +389,7 @@ const TR=['Trip Name','Output Freq','Output Current','Inverter State','DCLink Vo
 function trpView(){const t=S.trip||S.hist[0];const v=[t.name,hz(t.f)+' Hz',f2(t.a,1)+' A',t.s,t.dc+' V',t.di];const st=Math.max(0,Math.min(S.ti-1,TR.length-3));const r=[];
  for(let i=st;i<st+3;i++){const inv=i===S.ti;r.push(L(String(i).padStart(2,'0')+' '+TR[i]+(i===0?' ( 1)':''),'',inv),L('',v[i],inv))}return r}
 function rows(){if(S.mode==='MON')return [stR('MON',srcL()+'/'+frL()),...(S.edit?editView():monView())];
- if(S.mode==='PAR'){const g=G[S.g];return [stR('PAR▶'+g.id),...(S.edit?editView():list(g.c,S.idx[S.g]))]}
+ if(S.mode==='PAR'){const g=G[S.g],v=vc(g.c);S.idx[S.g]=Math.min(S.idx[S.g],v.length-1);return [stR('PAR▶'+g.id),...(S.edit?editView():list(v,S.idx[S.g]))]}
  if(S.mode==='CNF')return [stR('CNF'),...(S.edit?editView():list(CNF.c,S.cnf))];
  return [stR(S.trip?'TRP Current':'TRP Last-1'),...trpView()]}
 const hc=s=>esc(s).replace(/\x01(.*?)\x02/g,'<span class="cur">$1</span>');
@@ -415,7 +416,7 @@ function render(){const R=rows();const lcd=$('lcd');
  const st=stat(),bl=S.trip&&(performance.now()%800<400);K3.led=[st==='REV',st==='STP'||bl,st==='FWD'];$('ledS').classList.toggle('on',K3.led[1]);$('ledF').classList.toggle('on',K3.led[2]);$('ledR').classList.toggle('on',K3.led[0])}
 function modes(){return ['MON','PAR',...(S.trip||S.hist.length?['TRP']:[]),'CNF']}
 function nextMode(){const m=modes();S.mode=m[(m.indexOf(S.mode)+1)%m.length];S.edit=null}
-function cur(){if(S.mode==='PAR')return G[S.g].c[S.idx[S.g]];if(S.mode==='CNF')return CNF.c[S.cnf];return null}
+function cur(){if(S.mode==='PAR'){const v=vc(G[S.g].c);return v[Math.min(S.idx[S.g],v.length-1)]}if(S.mode==='CNF')return CNF.c[S.cnf];return null}
 function startEdit(c){if(!c)return;if(c.type==='mon'){say(c.name+' hanya tampilan, tidak bisa diubah.');return}
  if(c.off&&!S.flags.read){say('ParameterWrite belum tersedia. Jalankan CNF-46 Parameter Read dulu.');return}
  if(c.lock&&running()){say(c.name+' tidak bisa diubah saat motor jalan. Stop dulu.');return}
@@ -429,7 +430,7 @@ function editKey(k){const e=S.edit,c=e.c;
  if(k==='prog')save()}
 function save(){const e=S.edit,c=e.c;
  if(c.type==='num'||c.type==='jump'){const mn=c.rmin?V(c.rmin):V(c.min);if(e.v<V(c.min)||e.v>V(c.max)||(c.rmin&&e.v!==0&&e.v<mn)){say(`Di luar rentang ${f2(mn,c.dec)} sampai ${f2(V(c.max),c.dec)} ${c.unit}.`);return}}
- if(c.type==='jump'){const codes=S.mode==='CNF'?CNF.c:G[S.g].c;let i=codes.findIndex(x=>x.n>=e.v);if(i<0)i=codes.length-1;c.v=e.v;S.edit=null;if(S.mode==='CNF')S.cnf=i;else S.idx[S.g]=i;return}
+ if(c.type==='jump'){const codes=S.mode==='CNF'?CNF.c:vc(G[S.g].c);let i=codes.findIndex(x=>x.n>=e.v);if(i<0)i=codes.length-1;c.v=e.v;S.edit=null;if(S.mode==='CNF')S.cnf=i;else S.idx[S.g]=i;return}
  c.v=e.v;S.edit=null;if(c===P['DRV-06'])S.kp=0;
  if(c===P['DRV-14']){motorDefaults(KW[c.v],true);const m=curMotor();say(`Motor ${kwTxt(m.kw)} kW dipilih. BAS-12/13/14 diisi otomatis: slip ${val('BAS-12')} rpm, arus ${kwTxt(val('BAS-13'))} A, no-load ${kwTxt(val('BAS-14'))} A.`);return}
  if(c.act)return act(c);
@@ -454,7 +455,7 @@ function key(k){flash(k);
  if(S.edit)return editKey(k);
  if(S.mode==='MON'){if(k==='up'||k==='down'){S.mc=(S.mc+(k==='up'?2:1))%3;S.mlab=performance.now()+2000}
   if(k==='prog'){if(S.mc===0&&val('DRV-07')<2&&!has(6)&&!step())startEdit(P['DRV-01']);else say('Frekuensi hanya bisa diatur di sini bila DRV-07 = Keypad-1 atau Keypad-2.')}}
- else if(S.mode==='PAR'){const n=G[S.g].c.length;if(k==='up')S.idx[S.g]=(S.idx[S.g]+n-1)%n;if(k==='down')S.idx[S.g]=(S.idx[S.g]+1)%n;
+ else if(S.mode==='PAR'){const n=vc(G[S.g].c).length;S.idx[S.g]=Math.min(S.idx[S.g],n-1);if(k==='up')S.idx[S.g]=(S.idx[S.g]+n-1)%n;if(k==='down')S.idx[S.g]=(S.idx[S.g]+1)%n;
   if(k==='right')S.g=(S.g+1)%G.length;if(k==='left')S.g=(S.g+G.length-1)%G.length;if(k==='esc')S.idx[S.g]=0;if(k==='prog')startEdit(cur())}
  else if(S.mode==='CNF'){const n=CNF.c.length;if(k==='up')S.cnf=(S.cnf+n-1)%n;if(k==='down')S.cnf=(S.cnf+1)%n;if(k==='esc')S.cnf=0;if(k==='prog')startEdit(cur())}
  else if(S.mode==='TRP'){if(k==='up')S.ti=Math.max(0,S.ti-1);if(k==='down'){S.ti=Math.min(TR.length-1,S.ti+1);S.flags.read2=1}if(k==='esc')S.mode='MON'}}
@@ -478,6 +479,7 @@ function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  S.term.forEach((on,i)=>{if(on&&!S.pt[i]){if(fn(i)===3)reset();if(fn(i)===4)trip('External Trip')}});S.pt=[...S.term];
  const bx=has(5);const src=val('DRV-06');let dir=0;
  if(!S.trip&&!bx){if(src===0)dir=S.kp;else if(src===1){const fx=has(1),rx=has(2);dir=fx&&!rx?1:rx&&!fx?-1:0}else if(src===2)dir=has(1)?(has(2)?-1:1):0}
+ pidStep(dir,dt);hydStep(dt);
  const mx=val('DRV-20'),sf=val('DRV-19');let tg=dir?Math.min(target(),mx):0;if(tg<sf)tg=0;const des=dir*tg;
  const prev=S.out;const stopM=val('ADV-08');
  if(bx||(dir===0&&stopM===2&&S.out!==0)){S.out=0}
@@ -505,8 +507,9 @@ function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  S.ang-=S.rpm*pol/7200*2.4*360*dt;$('rot').setAttribute('transform',`rotate(${S.ang%360} 100 100)`);
  const arr=$('arr');arr.setAttribute('opacity',Math.abs(S.rpm)>10?.9:0);arr.setAttribute('transform',S.rpm>0?'translate(200 0) scale(-1 1)':'');
  const rpm=Math.abs(S.rpm);$('rHz').textContent=f2(Math.abs(S.out),2);$('rRpm').textContent=f2(rpm,0);$('rA').textContent=f2(S.amp,1);$('rV').textContent=f2(S.volt,0);
- $('rSt').textContent=S.trip?'Trip: '+S.trip.name:S.out>0?(S.st==='Steady'?'Maju, stabil':S.st==='Accel'?'Maju, akselerasi':'Maju, deselerasi'):S.out<0?(S.st==='Steady'?'Mundur, stabil':S.st==='Accel'?'Mundur, akselerasi':'Mundur, deselerasi'):S.rpm?'Motor berputar bebas':'Berhenti';{const kw=S.T*Tn*Math.abs(S.rpm)*Math.PI/30/1000;$('rKW').textContent=f2(S.out?kw:0,mo.kw<10?2:1);$('rT').textContent=S.out?Math.round(S.T*100):0;updScene(dt);drawEnergy(mo,Tn,kw)}
+ $('rSt').textContent=S.trip?'Trip: '+S.trip.name:S.out>0?(S.st==='Steady'?'Maju, stabil':S.st==='Accel'?'Maju, akselerasi':'Maju, deselerasi'):S.out<0?(S.st==='Steady'?'Mundur, stabil':S.st==='Accel'?'Mundur, akselerasi':'Mundur, deselerasi'):S.rpm?'Motor berputar bebas':'Berhenti';if(S.out&&!S.trip&&val('APP-01')===2)$('rSt').textContent=(S.out>0?'Maju':'Mundur')+(LD.pid.sleep?', PID sleep':', diatur PID');{const kw=S.T*Tn*Math.abs(S.rpm)*Math.PI/30/1000;$('rKW').textContent=f2(S.out?kw:0,mo.kw<10?2:1);$('rT').textContent=S.out?Math.round(S.T*100):0;updScene(dt);drawEnergy(mo,Tn,kw)}
  {const st=stat(),m=$('mSt');m.textContent=st;m.className=st.toLowerCase();$('mHz').textContent=f2(Math.abs(S.out),2);$('mRpm').textContent=f2(rpm,0);$('mA').textContent=f2(S.amp,1)}
+ if(LD.app==='pid'&&val('APP-01')===2&&running()){const ok=Math.abs(LD.P-refPct()/10)<.15;if(ok)S.flags.pidReach=1;if(S.flags.pidDist&&ok&&performance.now()-S.flags.pidDist>3000){if(S.flags.pidRec&&val('APP-22')>=150&&val('APP-23')<=5)S.flags.pidRec2=1;S.flags.pidRec=1;S.flags.pidDist=0}}
  if(S.reach&&src===0&&S.out>0)S.flags.fwd=1;if(S.flags.fwd&&S.out===0&&src===0)S.flags.stop1=1;
  if(S.reach&&src===1&&has(1))S.flags.run2=1;if(S.flags.run2&&!has(1)&&S.out===0)S.flags.stop2=1;
  acc+=dt;if(acc>.1){acc=0;S.trace.push([S.out,des]);if(S.trace.length>300)S.trace.shift();drawTrace();drawOuts();drawPlate();lessons()}
@@ -526,6 +529,7 @@ const LS=[{t:'Blower hemat energi',s:[['Pilih aplikasi <code>Blower / fan</code>
  {t:'Multi-speed',s:[['Set <code>DRV-06</code> = Fx/Rx-1',()=>val('DRV-06')===1],['Nyalakan P1 (FX)',()=>has(1)],['Nyalakan P5 (Speed-L): step 1, <code>BAS-50</code> = 10 Hz',()=>step()===1&&S.reach],['Tambah P6 (Speed-M): step 3, <code>BAS-52</code> = 30 Hz',()=>step()===3&&S.reach],['Nyalakan P7 juga: step 7, <code>BAS-56</code> = 60 Hz',()=>step()===7&&S.reach]]},
  {t:'Trip dan reset',s:[['Ubah <code>DRV-03 Acc Time</code> jadi 0.5 sec',()=>val('DRV-03')<1],['Jalankan motor (keypad atau terminal). Dengan beban 50% dan inersia ×10, arus melewati 200% dan trip',()=>S.flags.trip==='Over Current1'],['Baca info trip di mode TRP dengan ▼',()=>S.flags.read2],['Reset dengan STOP/RESET',()=>S.flags.reset],['Kembalikan DRV-03 ke 20.0 sec',()=>val('DRV-03')===20]]}];
 LS.push(...LS.splice(0,2));
+LS.push({t:'Pompa PID tekanan',s:[['Pilih aplikasi <code>Pompa booster (PID tekanan)</code>',()=>LD.app==='pid'],['Set <code>APP-01 App Mode</code> = Proc PID. Kode APP-16 sampai APP-44 jadi muncul',()=>val('APP-01')===2],['Set <code>APP-21 PID F/B Source</code> = I1 (sensor tekanan 4–20 mA)',()=>val('APP-21')===1],['Set <code>APP-19 PID Ref Set</code> = 40.00 % (= 4 bar untuk sensor 0–10 bar)',()=>Math.abs(val('APP-19')-40)<.01],['Set <code>DRV-06</code> = Keypad lalu tekan FWD. Tunggu tekanan stabil di 4 bar',()=>S.flags.pidReach],['Geser Pemakaian air. Frekuensi menyesuaikan dan tekanan kembali ke 4 bar',()=>S.flags.pidRec],['Tuning: <code>APP-22</code> = 200.0 % dan <code>APP-23</code> = 3.0 sec, lalu ulangi langkah 6. Tekanan kembali lebih cepat',()=>val('APP-22')>=150&&val('APP-23')<=5&&S.flags.pidRec2]]});
 let cl=0;
 $('tabs').innerHTML=LS.map((l,i)=>`<button class="tab ${i?'':'on'}" data-l="${i}">${l.t}</button>`).join('');
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;cl=+b.dataset.l;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));lessons()});
@@ -534,19 +538,20 @@ function lessons(){const L2=LS[cl];const d=S.done[cl]=S.done[cl]||[];let n=-1;L2
  const h=L2.s.map((s,i)=>{const ok=d[i];if(!ok&&n<0)n=i;return `<li class="${ok?'ok':n===i?'now':''}"><span>${s[0]}</span></li>`}).join('')+(d.length===L2.s.length&&d.every(Boolean)?'<li class="ok"><span>Selesai. Coba latihan berikutnya.</span></li>':'');
  if(h!==lastHtml){$('steps').innerHTML=h;lastHtml=h}drawTb()}
 function drawLog(){$('log').innerHTML=S.log.length?S.log.map(t=>`<p>${esc(t)}</p>`).join(''):'<p>Tekan MODE untuk masuk ke Parameter mode (PAR).</p>'}
-$('ld').addEventListener('input',e=>{LD.load=+e.target.value;$('ldv').textContent=LD.load+'%'});
+$('ld').addEventListener('input',e=>{const v=+e.target.value;if(LD.app==='pid'){LD.u=v/100;if(running()&&S.flags.pidReach){S.flags.pidDist=performance.now()}}else LD.load=v;$('ldv').textContent=v+'%'});
 $('inr').addEventListener('input',e=>{LD.inr=+e.target.value;$('inv').textContent='×'+LD.inr+' rotor'});
 let plKey='';
 function drawPlate(){const m=curMotor(),In=motIn(m),v=cur2().cls===2?220:380,k=m.kw+'|'+v;if(k===plKey)return;plKey=k;const t=m.est?'≈ ':'';
  $('plate').innerHTML=`Motor 4 kutub <b>${kwTxt(m.kw)} kW</b>, frame <b>${m.fr}</b>, <b>${t}${kwTxt(In.toFixed(1))} A</b> di ${v} V, <b>${m.rpm} rpm</b> di 50 Hz, inersia rotor <b>${t}${kwTxt(m.J)} kg·m²</b>. Data tipikal motor IE3 dari katalog Sumitomo SM Motor${m.est?'. Tanda ≈ adalah perkiraan karena ukuran ini tidak ada di katalog':''}. Ikut DRV-14.`;
  const sc=.55+.45*Math.log(m.kw/.75)/Math.log(600);$('mbody').setAttribute('transform',`translate(100 100) scale(${sc.toFixed(3)}) translate(-100 -100)`)}
 /* applications: load types, scenes */
-const APPS={motor:{n:'Motor saja',load:50,inr:10},conv:{n:'Konveyor',load:70,inr:5},fan:{n:'Blower / fan',load:90,inr:15},pump:{n:'Pompa sentrifugal',load:85,inr:2},mix:{n:'Mixer / agitator',load:60,inr:3},hoist:{n:'Hoist / crane',load:80,inr:2}};
+const APPS={motor:{n:'Motor saja',load:50,inr:10},conv:{n:'Konveyor',load:70,inr:5},fan:{n:'Blower / fan',load:90,inr:15},pump:{n:'Pompa sentrifugal',load:85,inr:2},mix:{n:'Mixer / agitator',load:60,inr:3},hoist:{n:'Hoist / crane',load:80,inr:2},pid:{n:'Pompa booster (PID tekanan)',load:90,inr:2,u:60}};
+LD.pid={I:0,pe:0,out:0,hz:0,sleep:false,st:0};LD.P=0;LD.u=.6;LD.Qp=0;LD.Qd=0;LD.ptr=[];
 LD.app='motor';LD.res=false;LD.h=45;LD.pos=0;LD.ang=0;
 const nRel=rpm=>Math.abs(rpm)/(6000/val('BAS-11'));
 const r50=()=>6000/val('BAS-11')-val('BAS-12')*(LD.load/100+.02);
 const qRel=()=>Math.abs(S.rpm)/r50();
-function loadT(rpm,dir){const L=LD.load/100,n=nRel(rpm);switch(LD.app){case 'fan':case 'pump':return L*n*n+.02;case 'mix':return L*(.3+.7*n)+.02;case 'hoist':return dir<0?-L*.92:L+.02;default:return L+.02}}
+function loadT(rpm,dir){const L=LD.load/100,n=nRel(rpm);switch(LD.app){case 'fan':case 'pump':return L*n*n+.02;case 'mix':return L*(.3+.7*n)+.02;case 'pid':{const pf=(LD.Qp*LD.P/5)*.8+.2*n*n*n;return .9*pf/Math.max(n,.05)+.02}case 'hoist':return dir<0?-L*.92:L+.02;default:return L+.02}}
 const SC={
  motor:'',
  conv:`<rect x="14" y="74" width="292" height="34" rx="17" fill="#2c3238"/><rect x="20" y="80" width="280" height="22" rx="11" fill="#3b434b"/>
@@ -571,29 +576,64 @@ const SC={
   <line x1="170" y1="32" x2="170" y2="128" stroke="#5b636b" stroke-width="5"/>
   <g id="pad"><rect id="pa" x="140" y="120" width="60" height="10" rx="3" fill="#5b636b"/><rect id="pb" x="160" y="112" width="20" height="26" rx="3" fill="#7d868e"/></g>
   <g id="sw" opacity=".6" fill="none" stroke="#a37d1c" stroke-width="2"><path d="M125 100 q20 -10 40 0"/><path d="M175 85 q20 -10 40 0"/></g>`,
+ pid:`<rect x="0" y="118" width="62" height="12" fill="#b9c3cc"/><rect x="80" y="70" width="12" height="40" fill="#b9c3cc"/><rect x="80" y="64" width="220" height="12" fill="#b9c3cc"/><rect x="296" y="64" width="12" height="40" fill="#b9c3cc"/>
+  <path id="wat" d="M0 124 H60 M86 108 V70 H302 V100" stroke="#4aa3df" stroke-width="4" stroke-dasharray="8 10" fill="none"/>
+  <rect x="140" y="18" width="50" height="110" rx="25" fill="#c9d2da" stroke="#8d969e" stroke-width="2"/><text x="165" y="118" text-anchor="middle" font-size="11" fill="#3a3d3f">tangki</text>
+  <circle cx="235" cy="38" r="22" fill="#fff" stroke="#5b636b" stroke-width="3"/><line id="ndl" x1="235" y1="38" x2="235" y2="22" stroke="#c8322b" stroke-width="3" stroke-linecap="round"/><line x1="235" y1="60" x2="235" y2="64" stroke="#5b636b" stroke-width="3"/>
+  <path d="M290 104 h24 v8 h-24z" fill="#8d969e"/><path id="drop" d="M302 114 V150" stroke="#4aa3df" stroke-width="6" stroke-dasharray="4 6" fill="none"/>
+  <circle cx="86" cy="118" r="26" fill="#cfd5da" stroke="#9aa3ab" stroke-width="3"/><g id="imp" transform="translate(86 118)"><circle r="19" fill="#e9edf0"/>${Array.from({length:6},(_,i)=>`<path d="M4 0 Q12 7 18 3" stroke="#2f6f9f" stroke-width="4" fill="none" stroke-linecap="round" transform="rotate(${i*60})"/>`).join('')}<circle r="5" fill="#2f6f9f"/></g>
+  <text x="235" y="100" text-anchor="middle" font-size="14" fill="var(--ink)" id="flowt">0,0 bar</text>`,
  hoist:`<rect x="20" y="10" width="290" height="10" fill="#8d969e"/><g transform="translate(120 34)"><circle r="18" fill="#b9c3cc"/><g id="drum">${[0,45,90,135].map(a=>`<line x1="-16" x2="16" y1="0" y2="0" stroke="#5b636b" stroke-width="3" transform="rotate(${a})"/>`).join('')}</g><circle r="4" fill="#3f5062"/></g>
   <rect x="64" y="22" width="34" height="24" rx="4" fill="#3f5062"/><text x="81" y="39" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">M</text>
   <line id="rope" x1="138" y1="34" x2="138" y2="80" stroke="#3a3d3f" stroke-width="2.5"/><g id="hk"><path d="M138 0 v8 q0 8 -7 8" fill="none" stroke="#3a3d3f" stroke-width="3"/><rect x="116" y="16" width="44" height="30" rx="3" fill="#e0a400"/><text x="138" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#3a2a00">BEBAN</text></g>
   <line x1="0" y1="156" x2="320" y2="156" stroke="#999"/><text x="250" y="80" text-anchor="middle" font-size="14" fill="var(--ink)" id="flowt">Diam</text>`};
 function drawScene(){const sv=$('scn');sv.parentElement.hidden=LD.app==='motor';sv.innerHTML=SC[LD.app];
  if(LD.app==='conv')$('bx').innerHTML=[0,1,2,3].map(i=>`<rect class="box" y="50" width="34" height="26" rx="3" fill="#c98a3b" stroke="#8a5a1f"/>`).join('');
- $('ldl').textContent=LD.app==='fan'||LD.app==='pump'?'Beban di 50 Hz':LD.app==='hoist'?'Berat beban':'Beban';drawLoadNote()}
-function drawLoadNote(){const t={motor:'Beban torsi konstan.',conv:'Torsi konstan: torsi hampir sama di semua kecepatan.',fan:'Torsi naik sebanding kuadrat kecepatan, daya sebanding pangkat tiga. Di 80% kecepatan, daya sekitar 51%.',pump:'Torsi naik sebanding kuadrat kecepatan seperti blower. Aliran dianggap sebanding kecepatan (tanpa head statis).',mix:'Torsi naik kira-kira linear dengan kecepatan, karena hambatan cairan.',hoist:'FWD mengangkat beban. REV menurunkan beban: beban mendorong motor sehingga motor jadi generator dan energi kembali ke DC link. Tanpa resistor braking, inverter trip Over Voltage.'}[LD.app];$('lnote').textContent=t}
+ $('ldl').textContent=LD.app==='fan'||LD.app==='pump'?'Beban di 50 Hz':LD.app==='hoist'?'Berat beban':LD.app==='pid'?'Pemakaian air':'Beban';drawLoadNote()}
+function drawLoadNote(){const t={motor:'Beban torsi konstan.',conv:'Torsi konstan: torsi hampir sama di semua kecepatan.',fan:'Torsi naik sebanding kuadrat kecepatan, daya sebanding pangkat tiga. Di 80% kecepatan, daya sekitar 51%.',pump:'Torsi naik sebanding kuadrat kecepatan seperti blower. Aliran dianggap sebanding kecepatan (tanpa head statis).',mix:'Torsi naik kira-kira linear dengan kecepatan, karena hambatan cairan.',pid:'Pompa booster mengisi tangki tekan. Sensor tekanan 4–20 mA (0–10 bar) terpasang di I1. Dengan APP-01 = Proc PID, frekuensi diatur otomatis agar tekanan sama dengan setpoint APP-19. Geser Pemakaian air untuk mensimulasikan keran dibuka atau ditutup.',hoist:'FWD mengangkat beban. REV menurunkan beban: beban mendorong motor sehingga motor jadi generator dan energi kembali ke DC link. Tanpa resistor braking, inverter trip Over Voltage.'}[LD.app];$('lnote').textContent=t}
 function updScene(dt){const r=S.rpm,n=nRel(r),k=r/1500;LD.ang-=k*2.4*360*dt;
  if(LD.app==='conv'){LD.pos=(LD.pos+k*90*dt)%280;if(LD.pos<0)LD.pos+=280;[...document.querySelectorAll('#bx .box')].forEach((b,i)=>{const x=((i*70+LD.pos)%280)+12;b.setAttribute('x',x.toFixed(1));b.setAttribute('opacity',x>270?0:1)});
   for(const i of [0,1]){const g=$('rl'+i);if(g)g.setAttribute('transform',`rotate(${(-LD.ang*2)%360})`)}}
  if(LD.app==='fan'||LD.app==='pump'){const g=$('imp');if(g)g.setAttribute('transform',`translate(${LD.app==='fan'?'100 95':'100 110'}) rotate(${LD.ang%360})`);const a=$(LD.app==='fan'?'air':'wat');LD.pos-=n*120*dt*Math.sign(r||1);if(a)a.setAttribute('stroke-dashoffset',LD.pos.toFixed(1));
   if(LD.app==='pump'){const l=$('lvl');if(l){const h=20+Math.min(1,n)*60;l.setAttribute('y',(138-h).toFixed(1));l.setAttribute('height',h.toFixed(1))}}}
+ if(LD.app==='pid'){const g=$('imp');if(g)g.setAttribute('transform',`translate(86 118) rotate(${LD.ang%360})`);LD.pos-=LD.Qp*120*dt;const w=$('wat');if(w)w.setAttribute('stroke-dashoffset',LD.pos.toFixed(1));const dr=$('drop');if(dr){dr.setAttribute('stroke-dashoffset',(-performance.now()/1000*60*Math.min(1,LD.Qd)).toFixed(1));dr.setAttribute('opacity',LD.Qd>.02?1:0)}
+  const nd=$('ndl');if(nd){const a=(-120+LD.P/10*240)*Math.PI/180;nd.setAttribute('x2',(235+16*Math.sin(a)).toFixed(1));nd.setAttribute('y2',(38-16*Math.cos(a)).toFixed(1))}const ft=$('flowt');if(ft)ft.textContent=f2(LD.P,1).replace('.',',')+' bar'}
  if(LD.app==='mix'){const c=Math.cos(LD.ang*Math.PI/180);const pa=$('pa');if(pa){pa.setAttribute('width',(60*Math.abs(c)+4).toFixed(1));pa.setAttribute('x',(170-30*Math.abs(c)-2).toFixed(1))}const sw=$('sw');if(sw)sw.setAttribute('transform',`translate(${(Math.sin(LD.ang*Math.PI/90)*6).toFixed(1)} 0)`)}
  if(LD.app==='hoist'){LD.h=Math.max(8,Math.min(98,LD.h-k*40*dt));const y=34+LD.h;const rp=$('rope');if(rp)rp.setAttribute('y2',y.toFixed(1));const hk=$('hk');if(hk)hk.setAttribute('transform',`translate(0 ${y.toFixed(1)})`);const d=$('drum');if(d)d.setAttribute('transform',`rotate(${(LD.ang)%360})`);
   const ft=$('flowt');if(ft)ft.textContent=Math.abs(r)<5?'Diam':r>0?'Naik':'Turun'}
  if((LD.app==='fan'||LD.app==='pump')&&$('flowt'))$('flowt').textContent=`Aliran ${Math.round(Math.min(qRel(),1.3)*100)}%`}
 
-let enT=0;function drawEnergy(mo,Tn,kw){const e=$('energy');if(LD.app!=='fan'&&LD.app!=='pump'){if(e.innerHTML)e.innerHTML='';return}const now=performance.now();if(now-enT<250)return;enT=now;
+const i1mA=()=>LD.app==='pid'?4+16*Math.min(LD.P,10)/10:0;
+function i1Pct(){const x1=val('IN-23'),y1=val('IN-24'),x2=val('IN-25'),y2=val('IN-26'),m=i1mA();if(m<=0)return 0;const t=(m-x1)/Math.max(x2-x1,.01);return Math.max(Math.min(y1,y2),Math.min(Math.max(y1,y2),y1+t*(y2-y1)))}
+const srcPct=k=>k==='V1'?S.v1*10:k==='I1'?i1Pct():0;
+const refPct=()=>{const r=val('APP-20');return r===0?val('APP-19'):srcPct(P['APP-20'].opts[r])};
+const fbPct=()=>srcPct(P['APP-21'].opts[val('APP-21')]);
+function pidU(pct){const u=P['APP-42'].opts[val('APP-42')],sc=[.01,.1,1,.1,.01][val('APP-44')];return f2(pct*val('APP-43')/100*sc,2)+' '+u}
+function pidStep(dir,dt){const L=LD.pid;if(val('APP-01')!==2){L.I=0;L.out=0;L.hz=0;L.sleep=false;return}
+ const mx=val('DRV-20'),ref=refPct(),fb=fbPct(),e=ref-fb;
+ if(!dir||S.trip){L.I=0;L.pe=e;L.out=0;L.hz=0;L.sleep=false;L.st=0;return}
+ const hi=val('APP-29')/mx*100,lo=(val('APP-41')?val('APP-30'):Math.max(0,val('APP-30')))/mx*100,Ti=val('APP-23');
+ if(Ti>0)L.I=Math.max(lo,Math.min(hi,L.I+e*dt/Ti));
+ const D=val('APP-24')/1000*(e-L.pe)/Math.max(dt,1e-3);L.pe=e;
+ let o=val('APP-22')/100*e+L.I+D+(val('APP-28')===0?val('APP-25')/100*ref:0);o=Math.max(lo,Math.min(hi,o));L.out=o;let hz=o/100*mx;
+ const sf=val('APP-38');if(sf>0){if(!L.sleep){L.st=hz<sf?L.st+dt:0;if(L.st>=val('APP-37')){L.sleep=true;say('PID sleep: frekuensi di bawah APP-38, pompa berhenti sementara.')}}else if(fb<val('APP-39')){L.sleep=false;L.st=0;say('PID wake up: tekanan turun di bawah APP-39, pompa jalan lagi.')}}
+ L.hz=L.sleep?0:hz}
+function hydStep(dt){if(LD.app!=='pid')return;const n=nRel(S.rpm),Pp=LD.P;LD.Qp=n>0?Math.sqrt(Math.max(0,(7*n*n-Pp)/2)):0;LD.Qd=LD.u*.6*Math.sqrt(Math.max(Pp,0));LD.P=Math.max(0,Math.min(8,Pp+(LD.Qp-LD.Qd)/.3*dt))}
+
+let pbT=0;function drawPidBox(e){const now=performance.now();if(now-pbT<200)return;pbT=now;const on=val('APP-01')===2,sp=refPct()/10,pv=LD.P;
+ LD.ptr.push([sp,pv]);if(LD.ptr.length>150)LD.ptr.shift();
+ const W=300,H=90,y=v=>H-6-v/8*(H-14),x=i=>W-(LD.ptr.length-1-i)*W/150;const pl=k=>LD.ptr.map((p,i)=>`${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' ');
+ e.innerHTML=`<div>Setpoint<b>${on?f2(sp,2)+' bar':'PID mati'}</b></div><div>Tekanan<b>${f2(pv,2)} bar</b></div><div>Output PID<b>${f2(LD.pid.out,1)}%</b></div><div>Pemakaian<b>${Math.round(LD.u*100)}%</b></div>
+ <svg viewBox="0 0 ${W} ${H}" style="grid-column:1/-1;width:100%;height:90px"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" style="stroke:var(--line)"/><line x1="0" x2="${W}" y1="${y(8)}" y2="${y(8)}" style="stroke:var(--line)" stroke-dasharray="2 4"/>
+ <polyline points="${pl(0)}" fill="none" style="stroke:var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"/><polyline points="${pl(1)}" fill="none" stroke="#2f8fd0" stroke-width="2.5"/>
+ <text x="4" y="14" font-size="13" style="fill:var(--mute)">8 bar</text><text x="4" y="${H-10}" font-size="13" style="fill:var(--mute)">0</text></svg>
+ <div style="grid-column:1/-1">Garis biru = tekanan, putus-putus = setpoint (30 detik terakhir). Sensor 4–20 mA, 0–10 bar di I1. ${on?(LD.pid.sleep?'Status: PID sleep.':''):'Set APP-01 = Proc PID untuk mengaktifkan PID.'}</div>`}
+
+let enT=0;function drawEnergy(mo,Tn,kw){const e=$('energy');if(LD.app==='pid'){drawPidBox(e);return}if(LD.app!=='fan'&&LD.app!=='pump'){if(e.innerHTML)e.innerHTML='';return}const now=performance.now();if(now-enT<250)return;enT=now;
  const r1=r50(),p100=loadT(r1,1)*Tn*r1*Math.PI/30/1000,Q=Math.min(1,qRel()),pv=S.out?Math.max(0,kw):0,pd=S.out||Q?p100*(.5+.5*Q):0,sv=pd>0?Math.max(0,1-pv/pd):0,d=mo.kw<10?2:1;
  e.innerHTML=`<div>Daya dengan inverter<b>${kwTxt(pv.toFixed(d))} kW</b></div><div>Tanpa inverter (${LD.app==='fan'?'damper':'katup'})<b>${kwTxt(pd.toFixed(d))} kW</b></div><div class="sv">Hemat<b>${Math.round(sv*100)}%</b></div><div style="grid-column:1/-1">Pembanding: motor jalan penuh di 50 Hz dan aliran diatur ${LD.app==='fan'?'damper':'katup'}, daya ≈ 50% + 50% × aliran (kurva tipikal, perkiraan).</div>`}
 $('appsel').innerHTML=Object.entries(APPS).map(([k,a])=>`<option value="${k}">${a.n}</option>`).join('');
-$('appsel').addEventListener('change',e=>{LD.app=e.target.value;const a=APPS[LD.app];LD.load=a.load;LD.inr=a.inr;$('ld').value=a.load;$('ldv').textContent=a.load+'%';$('inr').value=a.inr;$('inv').textContent='×'+a.inr+' rotor';drawScene();say(`Aplikasi ${a.n}: beban ${a.load}%, inersia ×${a.inr} rotor.`);lessons()});
+$('appsel').addEventListener('change',e=>{LD.app=e.target.value;const a=APPS[LD.app];LD.load=a.load;LD.inr=a.inr;const sv=a.u??a.load;if(a.u!=null)LD.u=a.u/100;$('ld').max=a.u!=null?100:200;$('ld').value=sv;$('ldv').textContent=sv+'%';LD.ptr=[];$('inr').value=a.inr;$('inv').textContent='×'+a.inr+' rotor';drawScene();say(`Aplikasi ${a.n}: beban ${a.load}%, inersia ×${a.inr} rotor.`);lessons()});
 $('res').addEventListener('change',e=>{LD.res=e.target.checked;say(LD.res?`Resistor braking terpasang (${cur2().hd<=22?'unit braking built-in, resistor di P(+)/B':'DB unit di P(+)/N(−) dengan resistor'}). Energi regeneratif dibuang ke resistor.`:'Resistor braking dilepas.');lessons()});
 drawScene();
 const MS={i:MODELS.findIndex(m=>m.code==='SV0015iS7-4'),duty:'hd'};
