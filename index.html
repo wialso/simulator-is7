@@ -105,13 +105,6 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:
 .ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 28px}
 .fl{margin:0}.fl dt{font-weight:600;margin-top:8px}.fl dd{margin:2px 0 0;color:var(--ink);font-size:15px}
 .cl{margin:0;padding-left:1.3em;display:grid;gap:4px;font-size:15px}
-.ann{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
-.annrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px}
-.annrow label{font-weight:600;font-size:14px}
-#annurl{flex:1 1 16em;min-height:44px;font:16px "IBM Plex Sans",sans-serif;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-#annurl:focus-visible,#anntext:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
-#anncopy{margin:0}
-#anntext{width:100%;min-height:200px;font:14px/1.5 "IBM Plex Sans",sans-serif;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
 .side{display:grid;gap:16px}
 .pan{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:16px}
 .pan h2{font-size:18px;margin:0 0 10px;letter-spacing:-.01em}
@@ -782,19 +775,8 @@ boot().catch(e=>{K3.on=false;K3.err=String(e);$('stage').hidden=true;$('inv2d').
  <div><h3>Cara pakai</h3><ol class="cl">${AB.cara.map(c=>`<li>${H(c)}</li>`).join('')}</ol>
  <h3>Cara kerja</h3><dl class="fl">${AB.kerja.map(([t,d])=>`<dt>${H(t)}</dt><dd>${H(d)}</dd>`).join('')}</dl>
  <h3>Catatan</h3><ul class="cl">${AB.catatan.map(c=>`<li>${H(c)}</li>`).join('')}</ul></div></div>
- <div class="ann"><h3>Teks pengumuman</h3><p class="note" style="margin:0 0 8px">Format WhatsApp (*tebal*). Isi alamat simulator bila ingin dicantumkan.</p>
- <div class="annrow"><label for="annurl">Alamat simulator</label><input id="annurl" type="url" inputmode="url" placeholder="https://..."></div>
- <div class="annrow"><button class="rst" id="anncopy" type="button">Salin teks pengumuman</button><span id="annst" class="note" style="margin:0" aria-live="polite"></span></div>
- <textarea id="anntext" readonly rows="10" aria-label="Teks pengumuman"></textarea></div>`;
- const build=()=>{const u=$('annurl').value.trim().split('#')[0];const L=['*Simulator Keypad Inverter LS Electric iS7*','STS Surabaya','',AB.intro];
-  if(u)L.push('','Alamat: '+u);L.push('','*Fitur*',...AB.fitur.map(([t,d],i)=>`${i+1}. *${t}*: ${d}`),'','*Cara pakai*',...AB.cara.map((c,i)=>`${i+1}. ${c}`),'','*Cara kerja*',...AB.kerja.map(([t,d])=>`- *${t}*: ${d}`),'','*Catatan*',...AB.catatan.map(c=>'- '+c));
-  if(u)L.splice(L.indexOf('*Cara pakai*')-1,0,'',`Contoh link langsung ke satu model: ${u}#sv0550is7-4`);return L.join('\n')};
- const upd=()=>{$('anntext').value=build()};
- const h=location.href.split('#')[0];let saved='';try{saved=localStorage.getItem('is7AnnUrl')||''}catch(e){}
- $('annurl').value=saved||(/^https?:/.test(h)&&!/claude|localhost|127\.0\.0\.1/.test(location.hostname)?h:'');upd();
- $('annurl').addEventListener('input',()=>{try{localStorage.setItem('is7AnnUrl',$('annurl').value)}catch(e){}upd()});
- $('anncopy').addEventListener('click',async()=>{upd();const t=$('anntext').value;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const ta=$('anntext');ta.focus();ta.select();ok=document.execCommand('copy')}catch(e2){}}
-  $('annst').textContent=ok?'Tersalin.':'Tidak bisa menyalin otomatis. Pilih teks di kotak lalu salin manual.';setTimeout(()=>$('annst').textContent='',3000)});}
+`;
+}
 
 requestAnimationFrame(tick);
 }
