@@ -874,7 +874,7 @@ boot().then(()=>introRun().catch(e=>{IN.err=String(e);introEnd()})).catch(e=>{K3
   ['Motor dan beban','Torsi beban dihitung per aplikasi: konstan untuk konveyor dan hoist, sebanding kuadrat kecepatan untuk blower dan pompa, linear untuk mixer. Torsi akselerasi dihitung dari inersia rotor ditambah inersia beban. Arus dihitung dari arus no-load dan torsi.'],
   ['Trip','Over Current1 saat arus melewati 200% arus rating inverter. Over Voltage saat torsi regeneratif melewati 25% tanpa resistor braking. Over Load mengikuti PRT-20 sampai PRT-22, E-Thermal mengikuti PRT-40 sampai PRT-43, Inverter OLT 150% selama 1 menit atau 200% selama 4 detik.'],
   ['PID','Output PID 100% sama dengan DRV-20. P-Gain 50% berarti 50% dari selisih setpoint dan feedback. I-Time adalah waktu sampai output bertambah 100% saat selisihnya 100%. Tekanan dihitung dari kurva pompa, tangki tekan, dan pemakaian air.']],
- catatan:['Simulator ini untuk pelatihan dan bukan perangkat lunak resmi LS Electric.','Arus, tegangan, batas Over Voltage 25%, arus no-load, serta model pompa dan blower adalah perhitungan sederhana. Inverter dan instalasi nyata bisa berbeda.','Data motor adalah nilai tipikal IE3 dari katalog Sumitomo SM Motor. Ukuran 3,7, 185, 220, 280, 375, dan 450 kW berupa perkiraan.','Animasi pembuka memakai body Frame A (0,75 sampai 3,7 kW) untuk semua model. Tulisan label di body digambar ulang secara sederhana.','Terminal kontrol memakai susunan model sampai 22 kW untuk semua kapasitas. Tombol MULTI belum disimulasikan.']};
+ catatan:['Simulator ini untuk pelatihan dan bukan perangkat lunak resmi LS Electric.','Arus, tegangan, batas Over Voltage 25%, arus no-load, serta model pompa dan blower adalah perhitungan sederhana. Inverter dan instalasi nyata bisa berbeda.','Data motor adalah nilai tipikal IE3 dari katalog Sumitomo SM Motor. Ukuran 3,7, 185, 220, 280, 375, dan 450 kW berupa perkiraan.','Animasi pembuka memakai body Frame A (0,75 sampai 3,7 kW) untuk semua model. Tulisan label di body digambar ulang secara sederhana.','Terminal kontrol memakai susunan model sampai 22 kW untuk semua kapasitas. Tombol MULTI belum disimulasikan.','Jumlah kunjungan halaman dihitung secara anonim dengan Cloudflare Web Analytics, tanpa cookie. Setting simulator tidak disimpan.']};
  const H=s=>esc(s);
  $('tentang').innerHTML=`<h2>Fitur dan cara kerja</h2><p class="lead">${H(AB.intro)}</p>
  <div class="ab"><div><h3>Fitur</h3><dl class="fl">${AB.fitur.map(([t,d])=>`<dt>${H(t)}</dt><dd>${H(d)}</dd>`).join('')}</dl></div>
@@ -887,5 +887,6 @@ boot().then(()=>introRun().catch(e=>{IN.err=String(e);introEnd()})).catch(e=>{K3
 requestAnimationFrame(tick);
 }
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c03ace679bab4ec8b938b0902e03cbab"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
