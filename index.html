@@ -6,6 +6,7 @@
 <title>Simulator Keypad iS7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.DecompressionStream&&window.WebGLRenderingContext)document.documentElement.classList.add("iplay")}catch(e){}</script>
 <style>
 /* VOICE everyday training tool, calm and exact like a workbench
    IDEA the real SV0015iS7-4 front panel on a bench, wired to a motor and a terminal strip
@@ -164,9 +165,19 @@ h1{font-size:30px}.sub{font-size:15px;margin-bottom:14px}}
 @media(max-width:380px){.mbar{gap:8px;font-size:13px}.mbar b{font-size:16px}}
 @media(max-width:600px){.mdl{padding:10px 12px;margin-bottom:12px}#msel{flex:1 1 100%;min-width:0}.spec{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.spec dd{font-size:14px}}
 @media(max-width:700px){.ab{grid-template-columns:minmax(0,1fr)}}
+.intro{display:none}
+html.iplay .intro{display:block;position:fixed;inset:0;z-index:30;transition:opacity .4s ease;cursor:pointer;-webkit-user-select:none;user-select:none}
+.intro .ibg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 42%,#3b4247,#171b1e 78%)}
+.intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.intro.out{opacity:0;pointer-events:none}
+.icap{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));margin:0;font-size:13px;color:#b9c1c6;max-width:60%;transition:opacity .3s}
+.iskip{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid #6b757b;background:rgba(20,24,27,.55);color:#eef1ef;font:500 15px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer}
+.iskip:focus-visible{outline:3px solid #6fd39a;outline-offset:2px}
+body.ilock{overflow:hidden}
 </style>
 </head>
 <body>
+<div class="intro" id="intro"><div class="ibg" id="ibg"></div><canvas id="igl" aria-hidden="true"></canvas><p class="icap" id="icap">Memuat model 3D…</p><button type="button" class="iskip" id="iskip">Lewati</button></div>
 <header class="brand"><div class="bin"><svg class="lgS" xmlns="http://www.w3.org/2000/svg" viewBox="240 230 1100 510" role="img" aria-label="STS Surabaya">
 <g fill="#274a87" fill-rule="evenodd">
 <path class="huruf" d="M279.33 597.83 L276.22 593.00 L276.22 589.67 L291.96 528.00 L293.29 524.33 L296.00 521.92 L299.33 520.84 L441.33 520.83 L444.33 520.01 L449.00 519.78 L461.09 516.67 L472.67 510.46 L479.67 503.35 L482.67 497.33 L483.78 493.00 L483.78 486.67 L482.46 483.00 L477.67 477.20 L471.33 473.96 L468.00 472.89 L463.00 472.79 L459.00 471.84 L392.00 471.74 L389.00 470.88 L383.00 470.82 L380.00 469.88 L375.67 469.79 L365.33 467.71 L352.33 463.56 L343.33 459.56 L336.33 455.49 L327.00 448.47 L317.84 439.33 L308.92 425.67 L304.95 414.67 L302.85 401.67 L303.22 384.67 L304.95 375.00 L306.96 368.00 L312.92 354.67 L320.67 342.59 L328.04 334.33 L330.67 330.52 L342.33 319.87 L350.67 313.61 L364.67 304.62 L386.33 294.10 L400.67 289.06 L425.00 282.88 L437.33 280.88 L442.67 280.82 L447.33 279.85 L457.67 279.82 L460.67 279.17 L572.33 279.17 L577.33 279.95 L581.00 281.84 L582.79 284.67 L582.79 293.00 L568.70 349.67 L567.00 352.38 L565.00 352.83 L469.33 352.84 L455.00 354.88 L443.58 358.00 L436.67 360.77 L430.67 364.53 L422.95 372.33 L420.95 375.67 L418.85 383.00 L418.96 386.33 L422.33 393.82 L425.67 397.13 L429.00 399.38 L436.67 402.78 L447.00 404.82 L471.67 405.18 L474.33 405.83 L488.33 405.17 L493.67 405.81 L496.00 405.23 L498.33 405.83 L524.00 405.84 L531.00 406.88 L544.33 410.30 L552.33 413.25 L559.00 416.62 L565.00 420.61 L573.47 428.00 L580.67 437.64 L585.57 447.33 L587.70 453.00 L589.78 462.00 L590.49 468.00 L590.50 481.33 L589.85 484.33 L589.82 489.67 L586.71 504.33 L580.56 521.33 L572.05 537.00 L561.83 550.00 L549.82 562.00 L541.00 569.13 L525.00 579.57 L515.00 584.57 L499.67 590.70 L489.67 593.70 L476.00 596.79 L460.67 598.82 L454.00 598.85 L446.33 599.83 L284.00 599.83Z"/>
@@ -690,14 +701,16 @@ const VS=`attribute vec3 p;attribute vec3 n;attribute float b;uniform mat4 M;uni
 void main(){vec3 q=p*.01;float k=0.;for(int i=1;i<9;i++){if(abs(b-float(i))<.5)k=pr[i];}
 if(b>.5){q.z-=k*1.1;if(abs(b-6.)<.5){q.z-=dot(dp.xy,q.xy-vec2(0.,-19.05))/11.7*dp.z*1.2;}}
 vp=q;vn=n;vb=b;gl_Position=M*vec4(q,1.);}`;
-const FS=`precision mediump float;varying vec3 vp;varying vec3 vn;varying float vb;uniform vec3 col;uniform vec3 emc;uniform float md;uniform sampler2D tex;uniform vec4 rc;uniform vec3 eye;
+const FS=`precision mediump float;varying vec3 vp;varying vec3 vn;varying float vb;uniform vec3 col;uniform vec3 emc;uniform float md;uniform sampler2D tex;uniform vec4 rc;uniform vec3 eye;uniform float fa;
 void main(){vec3 N=normalize(vn);vec3 V=normalize(eye-vp);if(dot(N,V)<0.)N=-N;vec3 c=col;
 if(vb>5.5&&vb<6.5){float r=length(vp.xy-vec2(0.,-19.05))/11.7;c=mix(vec3(.93,.94,.95),vec3(.62,.65,.68),smoothstep(.2,1.,r));}
 if(md>.5&&md<1.5&&N.z>.55){vec2 uv=(vp.xy-rc.xy)/rc.zw;vec4 t=texture2D(tex,uv);c=mix(c,t.rgb,t.a);}
+if(md>2.5&&md<3.5&&N.z>.55){vec2 uv=(vp.xy-rc.xy)/rc.zw;if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.){vec4 t=texture2D(tex,uv);c=mix(c,t.rgb,t.a);}}
+if(md>3.5&&N.x>.55&&vp.x>.7){vec2 uv=vec2((rc.x-vp.z)/rc.z,(vp.y-rc.y)/rc.w);if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.){vec4 t=texture2D(tex,uv);c=mix(c,t.rgb,t.a);}}
 vec3 L1=normalize(vec3(-.45,.65,.8)),L2=normalize(vec3(.7,-.25,.45));float d=max(dot(N,L1),0.)*.72+max(dot(N,L2),0.)*.22;
 vec3 H=normalize(L1+V);float s=pow(max(dot(N,H),0.),36.)*.22;vec3 o=c*(.4+.68*d)+s;
-if(md>1.5&&N.z>.55){vec2 uv=(vp.xy-rc.xy)/rc.zw;if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.)o=texture2D(tex,uv).rgb*.97+s*.35;}
-gl_FragColor=vec4(o+emc,1.);}`;
+if(md>1.5&&md<2.5&&N.z>.55){vec2 uv=(vp.xy-rc.xy)/rc.zw;if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.)o=texture2D(tex,uv).rgb*.97+s*.35;}
+float al=1.-fa;gl_FragColor=vec4((o+emc)*al,al);}`;
 const m4={mul(a,b){const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o},
  per(f,a,n,fa){const t=1/Math.tan(f/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0])},
  look(e,c,u){const z=nz([e[0]-c[0],e[1]-c[1],e[2]-c[2]]),x=nz(cr(u,z)),y=cr(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dt(x,e),-dt(y,e),-dt(z,e),1])}};
@@ -712,8 +725,100 @@ function decal(){const c=document.createElement('canvas');c.width=700;c.height=1
 function tex(gl,src){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t}
 function sh(gl,t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
+/* opening animation: Frame A body (CAD), keypad detaches and lands on the simulator */
+const IN={el:$('intro'),act:document.documentElement.classList.contains('iplay'),done:false,run:false};window.__IN=IN;
+function introEnd(){if(IN.done)return;IN.done=true;clearTimeout(IN.safe);const g=$('gl');if(g)g.style.visibility='';
+ if(!IN.el)return;IN.el.classList.add('out');document.body.classList.remove('ilock');if(IN.key)removeEventListener('keydown',IN.key,true);
+ setTimeout(()=>{IN.el.remove();if(IN.gl){const x=IN.gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()}document.documentElement.classList.remove('iplay')},450)}
+if(IN.act&&IN.el){document.body.classList.add('ilock');
+ IN.bodyP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='body.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});IN.bodyP.catch(()=>{});
+ IN.el.addEventListener('click',()=>introEnd());
+ IN.key=e=>{if(IN.done)return;if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();e.stopImmediatePropagation();introEnd()}};addEventListener('keydown',IN.key,true);
+ IN.safe=setTimeout(()=>{if(!IN.run)introEnd()},20000);
+}else IN.done=true;
+const COLB={fcov:[.885,.89,.872],bcov:[.85,.856,.842],hs:[.64,.665,.68],fan:[.87,.875,.86],cond:[.865,.87,.855],scr:[.58,.6,.62]};
+const MODEB={fcov:3,hs:4};
+const FR={x0:-75,y0:-177.9,w:150,h:284.1},SR={z0:-100.4,y0:-177.9,w:82.5,h:282.5};
+function fdecal(){const k=4,c=document.createElement('canvas');c.width=FR.w*k;c.height=Math.round(FR.h*k);const x=c.getContext('2d');
+ const X=v=>(v-FR.x0)*k,Y=v=>(FR.y0+FR.h-v)*k;
+ const rr=(x0,y0,x1,y1,r)=>{x.beginPath();x.roundRect?x.roundRect(X(x0),Y(y0),(x1-x0)*k,(y0-y1)*k,r*k):x.rect(X(x0),Y(y0),(x1-x0)*k,(y0-y1)*k)};
+ // iS7 badge and red bar (positions from photo of SV0015iS7-4)
+ x.fillStyle='#4a4f54';rr(-9,-74.95,9,-82.15,.6);x.fill();
+ x.fillStyle='#fff';x.font=`600 ${5.4*k}px "IBM Plex Sans", Arial, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('iS7',X(0),Y(-78.6));
+ x.fillStyle='#d1222e';x.fillRect(X(-9),Y(-83.05),18*k,2*k);
+ // QR-like code
+ {const n=21,s=9.4/n,x0=-24.7,y0=-92;let r=7;x.fillStyle='#2f3234';
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){r=(r*1103515245+12345)&0x7fffffff;const f=(a,b)=>a>=0&&a<7&&b>=0&&b<7;
+   const fin=f(i,j)||f(i-14,j)||f(i,j-14);let on;if(fin){const a=fin&&f(i,j)?[i,j]:f(i-14,j)?[i-14,j]:[i,j-14];const m=Math.max(Math.abs(a[0]-3),Math.abs(a[1]-3));on=m!==2}else on=(r>>8)%2===0;
+   if(on)x.fillRect(X(x0+i*s),Y(y0-j*s),s*k+.5,s*k+.5)}}
+ // warning blocks: triangle + text lines
+ [-108.7,-121.5,-134.4].forEach((ty,b)=>{const cx=-20,cy=ty+1,h=5.2;x.strokeStyle='#2f3234';x.lineWidth=.45*k;x.lineJoin='round';x.beginPath();x.moveTo(X(cx),Y(cy+h/2));x.lineTo(X(cx+h*.58),Y(cy-h/2));x.lineTo(X(cx-h*.58),Y(cy-h/2));x.closePath();x.stroke();
+  x.fillStyle='#2f3234';x.fillRect(X(cx-.25),Y(cy+1.2),.5*k,2*k);x.fillRect(X(cx-.25),Y(cy-1.4),.5*k,.5*k);x.fillRect(X(cx-3.4),Y(cy-3.6),6.8*k,1*k);
+  x.fillStyle='#3a3d3f';x.fillRect(X(-9),Y(ty+3.2),[27,30,33][b]*k,1.25*k);x.fillStyle='#6d7174';
+  [[38,0],[34,1],[37,2],[31,3]].forEach(([w,i])=>x.fillRect(X(-9),Y(ty+1.2-i*1.75),(w-6)*k,.7*k))});
+ // LS logo (from the logo file) at the bottom of the cover
+ {const bx=[63.8,363.8,484,231],w=14*k,sc=w/bx[2];x.save();x.translate(X(0)-w/2,Y(-152.4)-bx[3]*sc/2);x.scale(sc,sc);x.translate(-bx[0],-bx[1]);x.fillStyle='#45494d';x.fill(new Path2D(LOGO.ls));x.fill(new Path2D(LOGO.sw));x.restore()}
+ return c}
+function sdecal(){const k=4,c=document.createElement('canvas');c.width=SR.w*k;c.height=Math.round(SR.h*k);const x=c.getContext('2d');
+ const U=z=>(SR.z0-z)*k,Y=v=>(SR.y0+SR.h-v)*k;const z0=-105,z1=-150,y0=30,y1=-62;
+ x.fillStyle='#f2f2ee';x.fillRect(U(z0),Y(y0),(z0-z1)*k,(y0-y1)*k);x.strokeStyle='#c9cbc6';x.lineWidth=2;x.strokeRect(U(z0),Y(y0),(z0-z1)*k,(y0-y1)*k);
+ x.save();x.translate(U(z0)+(z0-z1)*k-14,Y(y0)+12);x.rotate(Math.PI/2);x.fillStyle='#1f2224';x.font=`700 ${4.2*k}px "IBM Plex Sans", Arial, sans-serif`;x.textBaseline='top';x.fillText('SV0015iS7-4NO',0,0);
+ x.fillStyle='#55595c';for(let i=0;i<7;i++)x.fillRect(i===0?0:0,(7.2+i*4.6)*k,[60,72,52,66,44,58,40][i]*k,1.1*k);
+ x.fillStyle='#2f3234';x.fillRect(64*k,34*k,8*k,8*k);x.restore();return c}
+function mlerp(a,b,t){const o=new Float32Array(16),ka=1/a[15],kb=1/b[15];for(let i=0;i<16;i++)o[i]=a[i]*ka+(b[i]*kb-a[i]*ka)*t;return o}
+const eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,eo=t=>1-Math.pow(1-t,3),cl=t=>Math.max(0,Math.min(1,t));
+async function introRun(){if(!IN.act||IN.done)return;
+ await IN.bodyP;if(IN.done)return;
+ const bs=atob(window.FAB),z=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)z[i]=bs.charCodeAt(i);
+ const BB=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();if(IN.done)return;
+ const cv=$('igl'),gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});if(!gl)throw new Error('webgl');IN.gl=gl;
+ const pg=gl.createProgram();gl.attachShader(pg,sh(gl,gl.VERTEX_SHADER,VS));gl.attachShader(pg,sh(gl,gl.FRAGMENT_SHADER,FS));gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw new Error('link');gl.useProgram(pg);
+ const A={p:gl.getAttribLocation(pg,'p'),n:gl.getAttribLocation(pg,'n'),b:gl.getAttribLocation(pg,'b')},U={};for(const k of ['M','pr','dp','col','emc','md','tex','rc','eye','fa'])U[k]=gl.getUniformLocation(pg,k);
+ const mk=(T,d)=>{const b=gl.createBuffer();gl.bindBuffer(T,b);gl.bufferData(T,d,gl.STATIC_DRAW);return b};const KB=K3.B;
+ const kp=HDR.parts.map(p=>({...p,P:mk(gl.ARRAY_BUFFER,new Int16Array(KB,p.pos,p.nv*4)),N:mk(gl.ARRAY_BUFFER,new Int8Array(KB,p.nrm,p.nv*4)),Bb:mk(gl.ARRAY_BUFFER,new Uint8Array(KB,p.bid,p.nv)),I:mk(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(KB,p.idx,p.ni))}));
+ const bd=FAH.parts.map(p=>({...p,P:mk(gl.ARRAY_BUFFER,new Int16Array(BB,p.pos,p.nv*4)),N:mk(gl.ARRAY_BUFFER,new Int8Array(BB,p.nrm,p.nv*4)),I:mk(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(BB,p.idx,p.ni))}));
+ const tD=tex(gl,decal()),tL=tex(gl,K3.lcv),tF=tex(gl,fdecal()),tS=tex(gl,sdecal());
+ gl.enableVertexAttribArray(A.p);gl.enableVertexAttribArray(A.n);gl.enable(gl.DEPTH_TEST);gl.uniform1i(U.tex,0);gl.activeTexture(gl.TEXTURE0);
+ gl.uniform1fv(U.pr,new Float32Array(9));gl.uniform3f(U.dp,0,0,0);
+ const drawKp=(M,eye)=>{gl.uniformMatrix4fv(U.M,false,M);gl.uniform3fv(U.eye,eye);gl.uniform1f(U.fa,0);gl.enableVertexAttribArray(A.b);
+  gl.bindTexture(gl.TEXTURE_2D,tL);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,K3.lcv);
+  for(const p of kp){const md=MODE[p.mat]||0;gl.uniform1f(U.md,md);gl.uniform3fv(U.col,COL[p.mat]);const li=p.mat.startsWith('led')?+p.mat[3]:-1;gl.uniform3fv(U.emc,li>=0&&K3.led[li]?[.95,.2,.5]:[0,0,0]);
+   if(md===1){gl.bindTexture(gl.TEXTURE_2D,tD);gl.uniform4f(U.rc,DEC.x0,DEC.y0,DEC.w,DEC.h)}else if(md===2){gl.bindTexture(gl.TEXTURE_2D,tL);gl.uniform4f(U.rc,LR.x0,LR.y0,LR.w,LR.h)}
+   gl.bindBuffer(gl.ARRAY_BUFFER,p.P);gl.vertexAttribPointer(A.p,3,gl.SHORT,false,8,0);gl.bindBuffer(gl.ARRAY_BUFFER,p.N);gl.vertexAttribPointer(A.n,3,gl.BYTE,true,4,0);
+   gl.bindBuffer(gl.ARRAY_BUFFER,p.Bb);gl.vertexAttribPointer(A.b,1,gl.UNSIGNED_BYTE,false,1,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.I);gl.drawElements(gl.TRIANGLES,p.ni,gl.UNSIGNED_SHORT,0)}};
+ const drawBody=(M,eye,fa)=>{if(fa>=.999)return;gl.uniformMatrix4fv(U.M,false,M);gl.uniform3fv(U.eye,eye);gl.uniform3f(U.emc,0,0,0);gl.disableVertexAttribArray(A.b);gl.vertexAttrib1f(A.b,0);
+  const pass=()=>{for(const p of bd){const md=MODEB[p.mat]||0;gl.uniform1f(U.md,md);gl.uniform3fv(U.col,COLB[p.mat]);
+   if(md===3){gl.bindTexture(gl.TEXTURE_2D,tF);gl.uniform4f(U.rc,FR.x0,FR.y0,FR.w,FR.h)}else if(md===4){gl.bindTexture(gl.TEXTURE_2D,tS);gl.uniform4f(U.rc,SR.z0,SR.y0,SR.w,SR.h)}
+   gl.bindBuffer(gl.ARRAY_BUFFER,p.P);gl.vertexAttribPointer(A.p,3,gl.SHORT,false,8,0);gl.bindBuffer(gl.ARRAY_BUFFER,p.N);gl.vertexAttribPointer(A.n,3,gl.BYTE,true,4,0);
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.I);gl.drawElements(gl.TRIANGLES,p.ni,gl.UNSIGNED_SHORT,0)}};
+  if(fa<=.001){gl.uniform1f(U.fa,0);pass();return}
+  gl.colorMask(false,false,false,false);pass();gl.colorMask(true,true,true,true);
+  gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(U.fa,fa);pass();gl.disable(gl.BLEND);gl.depthFunc(gl.LESS);gl.uniform1f(U.fa,0)};
+ const f=28*Math.PI/180,tf=Math.tan(f/2),C=[0,-35.85,-82.9];
+ const cam=(yaw,pit,d,tg)=>[tg[0]+d*Math.sin(yaw)*Math.cos(pit),tg[1]+d*Math.sin(pit),tg[2]+d*Math.cos(yaw)*Math.cos(pit)];
+ const stageM=(W,H)=>{const g=$('gl'),r=g.getBoundingClientRect(),w=g.clientWidth,h=g.clientHeight,a=w/h,d=Math.max(61/tf,35/(tf*a))*1.1;
+  const eye=[d*Math.sin(K3.yaw)*Math.cos(K3.pit),d*Math.sin(K3.pit),d*Math.cos(K3.yaw)*Math.cos(K3.pit)],VP=m4.mul(m4.per(f,a,20,800),m4.look(eye,[0,0,0],[0,1,0]));
+  const sx=w/W,sy=h/H,tx=(2*r.left+w)/W-1,ty=1-(2*r.top+h)/H;return {M:m4.mul(new Float32Array([sx,0,0,0,0,sy,0,0,0,0,1,0,tx,ty,0,1]),VP),eye}};
+ const T1=3.1,T2=4.5,T3=5.7;let t0=0,scrolled=false,B_end=null;
+ $('gl').style.visibility='hidden';IN.run=true;$('icap').textContent='Inverter LS iS7 Frame A (0,75–3,7 kW), model 3D dari data CAD';
+ const frame=now=>{if(IN.done)return;if(!t0)t0=now;const t=IN.tfix!=null?IN.tfix:(now-t0)/1000;
+  const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const a=W/H,dB=Math.max(168/tf,128/(tf*a)),dK=Math.max(61/tf,35/(tf*a))*1.25,P=m4.per(f,a,20,2400);
+  if(t>T1&&!scrolled){scrolled=true;$('icap').style.opacity='0';const r=$('stage').getBoundingClientRect(),mb=document.querySelector('.mbar'),mh=mb&&getComputedStyle(mb).display!=='none'?mb.offsetHeight:0,need=r.bottom+mh+8-innerHeight;if(need>0)scrollBy(0,Math.min(need,Math.max(0,r.top-8)))}
+  if(t<T2){const u=eio(cl(t/T1)),v=cl((t-T1)/(T2-T1)),ve=eio(v);
+   const yaw=.95+(-.38-.95)*u,pit=.42+(.14-.42)*u,dz=88*eo(v);
+   const tg=[C[0]*(1-ve),C[1]*(1-ve),C[2]+(dz-C[2])*ve],d=dB*(1.1-.1*u)+(dK-dB)*ve,eye=cam(yaw,pit,d,tg);
+   const VP=m4.mul(P,m4.look(eye,tg,[0,1,0])),Mk=m4.mul(VP,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,dz,1]));
+   drawKp(Mk,[eye[0],eye[1],eye[2]-dz]);drawBody(VP,eye,Math.max(1-cl(t/.6),cl((v-.25)/.6)));B_end={M:Mk,eye:[eye[0],eye[1],eye[2]-dz]};
+  }else{const v=eio(cl((t-T2)/(T3-T2))),S=stageM(W,H);if(!B_end)B_end=S;
+   drawKp(mlerp(B_end.M,S.M,v),B_end.eye.map((e,i)=>e+(S.eye[i]-e)*v));$('ibg').style.opacity=String(1-v);
+   if(t>=T3){introEnd();return}}
+  requestAnimationFrame(frame)};
+ requestAnimationFrame(frame)}
+
 async function boot(){const cv=$('gl');const gl=cv.getContext('webgl',{antialias:true,alpha:true,preserveDrawingBuffer:true});if(!gl)return;
- await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='kp.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});const bs=atob(window.KPB);const u8=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)u8[i]=bs.charCodeAt(i);const B=u8.buffer;
+ await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='kp.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});const bs=atob(window.KPB);const u8=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)u8[i]=bs.charCodeAt(i);const B=u8.buffer;K3.B=B;
  try{await document.fonts.load('40px VT323');await document.fonts.load('600 25px "IBM Plex Sans"')}catch(e){}
  const pg=gl.createProgram();gl.attachShader(pg,sh(gl,gl.VERTEX_SHADER,VS));gl.attachShader(pg,sh(gl,gl.FRAGMENT_SHADER,FS));gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw new Error('link');
  gl.useProgram(pg);const A={p:gl.getAttribLocation(pg,'p'),n:gl.getAttribLocation(pg,'n'),b:gl.getAttribLocation(pg,'b')};const U={};for(const k of ['M','pr','dp','col','emc','md','tex','rc','eye'])U[k]=gl.getUniformLocation(pg,k);
@@ -745,13 +850,14 @@ async function boot(){const cv=$('gl');const gl=cv.getContext('webgl',{antialias
   for(const b of obs){const [x,y,w,h]=OB[b.dataset.k],c=pj(x,y,15.8),cx=pj(x+1,y,15.8),cy=pj(x,y+1,15.8);const sx=Math.hypot(cx[0]-c[0],cx[1]-c[1]),sy=Math.hypot(cy[0]-c[0],cy[1]-c[1]);
    b.style.left=c[0]+'px';b.style.top=c[1]+'px';b.style.width=Math.max(30,w*sx)+'px';b.style.height=Math.max(30,h*sy)+'px'}};
  K3.on=true;$('stage').hidden=false;$('bar3').hidden=false;$('inv2d').hidden=true;K3.ready=true}
-boot().catch(e=>{K3.on=false;K3.err=String(e);$('stage').hidden=true;$('inv2d').hidden=false});
+boot().then(()=>introRun().catch(e=>{IN.err=String(e);introEnd()})).catch(e=>{K3.on=false;K3.err=String(e);$('stage').hidden=true;$('inv2d').hidden=false;introEnd()});
 }
 
 /* about section + announcement */
 {const AB={
  intro:'Simulator berbasis browser untuk belajar mengoperasikan inverter LS Electric seri iS7. Berjalan di komputer dan smartphone (Android dan iOS) tanpa instalasi. Parameter, tampilan layar, dan urutan tombol mengikuti user manual iS7 Standard V3.0.',
  fitur:[
+  ['Animasi pembuka','Saat halaman dibuka tampil body inverter iS7 Frame A dari data CAD dengan warna mengikuti foto unit SV0015iS7-4. Keypad lalu dilepas dari body dan berpindah ke simulator. Bisa dilewati dengan tombol Lewati, klik, atau tombol Esc.'],
   ['Keypad 3D','Model 3D dari data CAD keypad iS7. Sebelas tombol bisa ditekan dan ikut tertekan, layar LCD hidup, LED STOP, FWD, dan REV menyala sesuai status. Model bisa diputar dengan diseret.'],
   ['Layar dan menu','Mode MON, PAR, TRP, dan CNF. Grup DRV, BAS, ADV, CON, IN, OUT, COM, APP, dan PRT. Edit nilai per digit, jump code, batas rentang, kode yang terkunci saat motor jalan, dan inisialisasi parameter lewat CNF-40.'],
   ['39 model iS7','Kelas 200 V 0,75 sampai 75 kW dan kelas 400 V 0,75 sampai 375 kW, dengan rating heavy duty dan normal duty. Arus rating, nilai awal DRV-14, waktu akselerasi dan deselerasi, serta rentang carrier menyesuaikan model.'],
@@ -768,7 +874,7 @@ boot().catch(e=>{K3.on=false;K3.err=String(e);$('stage').hidden=true;$('inv2d').
   ['Motor dan beban','Torsi beban dihitung per aplikasi: konstan untuk konveyor dan hoist, sebanding kuadrat kecepatan untuk blower dan pompa, linear untuk mixer. Torsi akselerasi dihitung dari inersia rotor ditambah inersia beban. Arus dihitung dari arus no-load dan torsi.'],
   ['Trip','Over Current1 saat arus melewati 200% arus rating inverter. Over Voltage saat torsi regeneratif melewati 25% tanpa resistor braking. Over Load mengikuti PRT-20 sampai PRT-22, E-Thermal mengikuti PRT-40 sampai PRT-43, Inverter OLT 150% selama 1 menit atau 200% selama 4 detik.'],
   ['PID','Output PID 100% sama dengan DRV-20. P-Gain 50% berarti 50% dari selisih setpoint dan feedback. I-Time adalah waktu sampai output bertambah 100% saat selisihnya 100%. Tekanan dihitung dari kurva pompa, tangki tekan, dan pemakaian air.']],
- catatan:['Simulator ini untuk pelatihan dan bukan perangkat lunak resmi LS Electric.','Arus, tegangan, batas Over Voltage 25%, arus no-load, serta model pompa dan blower adalah perhitungan sederhana. Inverter dan instalasi nyata bisa berbeda.','Data motor adalah nilai tipikal IE3 dari katalog Sumitomo SM Motor. Ukuran 3,7, 185, 220, 280, 375, dan 450 kW berupa perkiraan.','Terminal kontrol memakai susunan model sampai 22 kW untuk semua kapasitas. Tombol MULTI belum disimulasikan.']};
+ catatan:['Simulator ini untuk pelatihan dan bukan perangkat lunak resmi LS Electric.','Arus, tegangan, batas Over Voltage 25%, arus no-load, serta model pompa dan blower adalah perhitungan sederhana. Inverter dan instalasi nyata bisa berbeda.','Data motor adalah nilai tipikal IE3 dari katalog Sumitomo SM Motor. Ukuran 3,7, 185, 220, 280, 375, dan 450 kW berupa perkiraan.','Animasi pembuka memakai body Frame A (0,75 sampai 3,7 kW) untuk semua model. Tulisan label di body digambar ulang secara sederhana.','Terminal kontrol memakai susunan model sampai 22 kW untuk semua kapasitas. Tombol MULTI belum disimulasikan.']};
  const H=s=>esc(s);
  $('tentang').innerHTML=`<h2>Fitur dan cara kerja</h2><p class="lead">${H(AB.intro)}</p>
  <div class="ab"><div><h3>Fitur</h3><dl class="fl">${AB.fitur.map(([t,d])=>`<dt>${H(t)}</dt><dd>${H(d)}</dd>`).join('')}</dl></div>
